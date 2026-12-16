@@ -1,5 +1,5 @@
 /* ==========================================================================
-   CorexAi — shared application logic
+   ZangetsAi — shared application logic
    - animated code-to-logo page transitions with interaction lock
    - local demo authentication (localStorage)
    - profile dropdown, subscriptions, limits and API panels
@@ -126,7 +126,7 @@
      Page transition engine
      ======================================================================== */
 
-  const T_KEY = "corexai:transition";
+  const T_KEY = "zangetsai:transition";
   const TIMING = { cover: 600, formStart: 600, formMs: 500, maxDelay: 140, rotateEnd: 1820, exitMs: 780 };
   const GLYPHS = ["{", "}", "<", ">", "/", ";", "=", "+", "*", "[", "]", "(", ")", "λ", "0", "1", "2", "i", "f", "x", "a", "&", "|", ":", "#", "_", "^", "~", "$", "%", "7", "9", "AI"];
   const CODE_COLORS = {
@@ -140,13 +140,13 @@
     prop: "#e9bf6d",
   };
   const CODE_LINES = [
-    [["const ", "kw"], ["client", "v"], [" = ", "p"], ["new ", "kw"], ["CorexAI", "fn"], ["({ ", "p"], ["apiKey", "prop"], [" });", "p"]],
+    [["const ", "kw"], ["client", "v"], [" = ", "p"], ["new ", "kw"], ["ZangetsAI", "fn"], ["({ ", "p"], ["apiKey", "prop"], [" });", "p"]],
     [["const ", "kw"], ["reply", "v"], [" = ", "p"], ["await ", "kw"], ["client", "v"], [".infer", "fn"], ["({", "p"], [" model", "prop"], [": ", "p"], ['"gpt-6.1-sol"', "str"], [" });", "p"]],
-    [["// ", "m"], ["CorexAi runtime · model router · tools · memory", "m"]],
+    [["// ", "m"], ["ZangetsAi runtime · model router · tools · memory", "m"]],
     [["for ", "kw"], ["await ", "kw"], ["(const ", "kw"], ["chunk", "v"], [" of ", "kw"], ["reply", "v"], [".stream", "fn"], ["()) { ", "p"], ["process", "fn"], ["(chunk", "v"], ["); }", "p"]],
     [["export ", "kw"], ["async function ", "kw"], ["runAgent", "fn"], ["(task, ctx) {", "p"]],
-    [["  const ", "kw"], ["plan", "v"], [" = ", "p"], ["await ", "kw"], ["corex", "v"], [".agents", "fn"], [".plan", "fn"], ["(task);", "p"]],
-    [["  return ", "kw"], ["corex", "v"], [".images", "fn"], [".generate", "fn"], ["({ ", "p"], ["prompt", "prop"], [": ", "p"], ["task", "v"], [" });", "p"]],
+    [["  const ", "kw"], ["plan", "v"], [" = ", "p"], ["await ", "kw"], ["zangets", "v"], [".agents", "fn"], [".plan", "fn"], ["(task);", "p"]],
+    [["  return ", "kw"], ["zangets", "v"], [".images", "fn"], [".generate", "fn"], ["({ ", "p"], ["prompt", "prop"], [": ", "p"], ["task", "v"], [" });", "p"]],
     [["}", "p"]],
     [["if ", "kw"], ["(", "p"], ["usage", "v"], [".tokens ", "prop"], ["> ", "p"], ["limit", "v"], [") ", "p"], ["throw ", "kw"], ["new ", "kw"], ["LimitError", "fn"], ["();", "p"]],
     [["const ", "kw"], ["{ data, usage }", "v"], [" = ", "p"], ["await ", "kw"], ["api", "v"], [".post", "fn"], ['("/v1/chat", payload);', "str"]],
@@ -241,7 +241,7 @@
       shell.setAttribute("inert", "");
       shell.setAttribute("aria-hidden", "true");
     }
-    document.dispatchEvent(new CustomEvent("corex:lock"));
+    document.dispatchEvent(new CustomEvent("zangets:lock"));
   }
 
   function unlockPage() {
@@ -612,9 +612,9 @@
      Local storage helpers / auth store
      ======================================================================== */
 
-  const USERS_KEY = "corexai:users";
-  const SESSION_KEY = "corexai:session";
-  const MESSAGES_KEY = "corexai:messages";
+  const USERS_KEY = "zangetsai:users";
+  const SESSION_KEY = "zangetsai:session";
+  const MESSAGES_KEY = "zangetsai:messages";
 
   function readStorage(key, fallback) {
     try {
@@ -736,7 +736,7 @@
   }
 
   function generateApiKey() {
-    return `cx_live_${randomHex(20)}`;
+    return `zg_live_${randomHex(20)}`;
   }
 
   function formatNumber(value) {
@@ -965,7 +965,7 @@
     if (title) title.textContent = isRegister ? "Создайте аккаунт" : "Вход в аккаунт";
     if (subtitle) {
       subtitle.textContent = isRegister
-        ? "Зарегистрируйтесь, чтобы получить доступ к личному кабинету CorexAi."
+        ? "Зарегистрируйтесь, чтобы получить доступ к личному кабинету ZangetsAi."
         : "Войдите, чтобы управлять подпиской, лимитами и API-ключами.";
     }
     clearFormErrors(isRegister ? registerForm : loginForm);
@@ -1250,16 +1250,16 @@
         <button type="button" class="btn btn-primary btn-sm" data-dashboard-action="copy-key">${ICONS.copy}<span>Скопировать</span></button>
       </div>
       <div class="api-snippet">
-        <div class="api-snippet-head"><span>JavaScript</span><span>CorexAi SDK</span></div>
-        <pre><code>import { CorexAI } from "@corexai/sdk";
+        <div class="api-snippet-head"><span>JavaScript</span><span>ZangetsAi SDK</span></div>
+        <pre><code>import { ZangetsAI } from "@zangetsai/sdk";
 
-const ai = new CorexAI({
+const ai = new ZangetsAI({
   apiKey: "${escapeHtml(snippetKey)}"
 });
 
 const reply = await ai.chat({
   model: "gpt-6.1-sol",
-  message: "Привет, Corex!"
+  message: "Привет, Zangets!"
 });</code></pre>
       </div>
       <div class="api-warning">${ICONS.alert}<span>Никому не показывайте ключ. В демо-версии он хранится только в вашем браузере (localStorage).</span></div>
@@ -1278,7 +1278,7 @@ const reply = await ai.chat({
     const titles = {
       subscriptions: ["Мои подписки", "Выберите тариф, который подходит вашим задачам."],
       limits: ["Лимиты", "Следите за использованием ресурсов в текущем периоде."],
-      api: ["API", "Ключ для интеграции CorexAi с вашими приложениями."],
+      api: ["API", "Ключ для интеграции ZangetsAi с вашими приложениями."],
     };
     const [title, subtitle] = titles[currentDashboardView];
     const titleEl = $("#dashboard-title");
