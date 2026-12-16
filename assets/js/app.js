@@ -746,6 +746,122 @@
   const SESSION_KEY = "zangetsai:session";
   const MESSAGES_KEY = "zangetsai:messages";
 
+  /* ========================================================================
+     Cloudflare API mode (optional; falls back to localStorage when offline)
+     ======================================================================== */
+
+  const API_TOKEN_KEY = "zangetsai:token";
+  const RAW_API_BASE = typeof window.ZANGETSAI_API_BASE === "string" ? window.ZANGETSAI_API_BASE.trim().replace(/\/+$/, "") : "";
+  const IS_LOCAL_PAGE = location.hostname === "127.0.0.1" || location.hostname === "localhost";
+  // Published pages use the Worker URL from config.js. For local previews, add `?api` to the URL
+  // to use a running `wrangler dev` instance (http://127.0.0.1:8787) instead of localStorage.
+  const ENABLE_LOCAL_API = new URLSearchParams(location.search).has("api");
+  const API_BASE = RAW_API_BASE || (IS_LOCAL_PAGE && ENABLE_LOCAL_API ? "http://127.0.0.1:8787" : "");
+  let apiMode = false;
+  let apiProbe = null;
+  let serverUser = null;
+
+  function readApiToken() {
+    try {
+      return localStorage.getItem(API_TOKEN_KEY) || "";
+    } catch (err) {
+      return "";
+    }
+  }
+
+  function writeApiToken(token) {
+    try {
+      if (token) localStorage.setItem(API_TOKEN_KEY, token);
+      else localStorage.removeItem(API_TOKEN_KEY);
+    } catch (err) {
+      /* ignore */
+    }
+  }
+
+  function detectApi() {
+    if (!API_BASE) return Promise.resolve(false);
+    if (!apiProbe) {
+      apiProbe = (async () => {
+        const controller = new AbortController();
+        const timer = window.setTimeout(() => controller.abort(), 3000);
+        try {
+          const res = await fetch(`${API_BASE}/api/health`, { signal: controller.signal, cache: "no-store" });
+          if (!res.ok) return false;
+          const data = await res.json();
+          apiMode = Boolean(data && data.ok && data.service === "zangetsai-api");
+        } catch (err) {
+          apiMode = false;
+        } finally {
+          window.clearTimeout(timer);
+        }
+        return apiMode;
+      })();
+    }
+    return apiProbe;
+  }
+
+  async function apiRequest(path, options = {}) {
+    const headers = new Headers(options.headers || {});
+    if (options.body !== undefined && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
+    const token = readApiToken();
+    if (token && options.auth !== false && !headers.has("Authorization")) headers.set("Authorization", `Bearer ${token}`);
+    let res;
+    try {
+      res = await fetch(`${API_BASE}${path}`, {
+        method: options.method || "GET",
+        headers,
+        body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+        cache: "no-store",
+      });
+    } catch (err) {
+      const networkError = new Error("Не удалось связаться с сервером. Проверьте подключение к интернету и попробуйте ещё раз.");
+      networkError.network = true;
+      throw networkError;
+    }
+    let data = null;
+    try {
+      data = await res.json();
+    } catch (err) {
+      data = null;
+    }
+    if (!res.ok) {
+      const apiError = new Error((data && data.error) || "Ошибка сервера. Попробуйте ещё раз.");
+      apiError.status = res.status;
+      throw apiError;
+    }
+    return data;
+  }
+
+  async function restoreServerSession() {
+    if (!readApiToken()) {
+      serverUser = null;
+      updateAuthUI();
+      return;
+    }
+    try {
+      const data = await apiRequest("/api/auth/me");
+      serverUser = data && data.user ? data.user : null;
+    } catch (err) {
+      if (err && err.status === 401) writeApiToken("");
+      serverUser = null;
+    }
+    updateAuthUI();
+  }
+
+  async function initApiMode() {
+    const enabled = await detectApi();
+    if (!enabled) return;
+    await restoreServerSession();
+  }
+
+  function handleSessionExpired() {
+    writeApiToken("");
+    serverUser = null;
+    closeAllModals();
+    updateAuthUI();
+    toast("Сессия истекла. Войдите снова.", "error");
+  }
+
   function readStorage(key, fallback) {
     try {
       const raw = localStorage.getItem(key);
@@ -793,6 +909,7 @@
   }
 
   function getSessionUser() {
+    if (apiMode) return serverUser;
     const session = getSession();
     if (!session) return null;
     const user = getUsers().find((u) => u.id === session.userId);
@@ -1170,6 +1287,22 @@
     const submitBtn = form.querySelector('button[type="submit"]');
     if (submitBtn) submitBtn.disabled = true;
     try {
+      await detectApi();
+      if (apiMode) {
+        try {
+          const data = await apiRequest("/api/auth/login", { method: "POST", body: { email, password }, auth: false });
+          writeApiToken(data.token);
+          serverUser = data.user;
+          updateAuthUI();
+          closeModal(authModal);
+          form.reset();
+          toast(`С возвращением, ${data.user.name}!`);
+        } catch (err) {
+          showFormAlert(form, err.message || "Неверный email или пароль. Проверьте данные и попробуйте снова.");
+          passwordInput.select();
+        }
+        return;
+      }
       const user = getUsers().find((u) => String(u.email || "").toLowerCase() === email);
       let ok = false;
       if (user && user.salt && user.passwordHash) {
@@ -1201,6 +1334,7 @@
     const name = nameInput.value.trim();
     const email = emailInput.value.trim().toLowerCase();
     const password = passwordInput.value;
+    await detectApi();
     let valid = true;
 
     if (name.length < 2) {
@@ -1213,7 +1347,7 @@
     } else if (!EMAIL_RE.test(email)) {
       setFieldError(emailInput, "Введите корректный email.");
       valid = false;
-    } else if (getUsers().some((u) => String(u.email || "").toLowerCase() === email)) {
+    } else if (!apiMode && getUsers().some((u) => String(u.email || "").toLowerCase() === email)) {
       setFieldError(emailInput, "Аккаунт с таким email уже существует. Попробуйте войти.");
       valid = false;
     }
@@ -1232,6 +1366,21 @@
       submitBtn.textContent = "Создаём аккаунт…";
     }
     try {
+      if (apiMode) {
+        try {
+          const data = await apiRequest("/api/auth/register", { method: "POST", body: { name, email, password }, auth: false });
+          writeApiToken(data.token);
+          serverUser = data.user;
+          updateAuthUI();
+          closeModal(authModal);
+          form.reset();
+          toast(`Аккаунт создан. Добро пожаловать, ${data.user.name}!`);
+        } catch (err) {
+          if (err.status === 409) setFieldError(emailInput, err.message);
+          else showFormAlert(form, err.message || "Не удалось создать аккаунт. Попробуйте ещё раз.");
+        }
+        return;
+      }
       const salt = randomHex(16);
       const passwordHash = await hashPassword(password, salt);
       const users = getUsers();
@@ -1269,8 +1418,18 @@
     }
   }
 
-  function handleLogout() {
-    clearSession();
+  async function handleLogout() {
+    if (apiMode) {
+      try {
+        await apiRequest("/api/auth/logout", { method: "POST", body: {} });
+      } catch (err) {
+        /* clear the local session even if the server is unreachable */
+      }
+      writeApiToken("");
+      serverUser = null;
+    } else {
+      clearSession();
+    }
     closeProfileMenu();
     closeAllModals();
     updateAuthUI();
@@ -1317,7 +1476,7 @@
     return `
       ${dashboardUserHeader(user)}
       <div class="plan-grid">${cards}</div>
-      <p class="dash-note">Демо-режим: смена тарифа происходит локально в браузере, оплата не взимается.</p>
+      <p class="dash-note">${apiMode ? "Тариф переключается сразу и сохраняется в вашем аккаунте. Оплата в демо-режиме не взимается." : "Демо-режим: смена тарифа происходит локально в браузере, оплата не взимается."}</p>
     `;
   }
 
@@ -1360,11 +1519,17 @@
   }
 
   function renderApiView(user) {
-    const key = user.apiKey || generateApiKey();
-    if (!user.apiKey) updateUser(user.id, { apiKey: key });
+    let key = user.apiKey;
+    if (!key) {
+      key = generateApiKey();
+      if (!apiMode) updateUser(user.id, { apiKey: key });
+    }
     const masked = `${key.slice(0, 8)}${"•".repeat(20)}`;
     const shown = apiRevealed ? key : masked;
     const snippetKey = apiRevealed ? key : "ВАШ_API_КЛЮЧ";
+    const apiNote = apiMode
+      ? "Никому не показывайте ключ. Он хранится на сервере ZangetsAi (Cloudflare D1)."
+      : "Никому не показывайте ключ. В демо-версии он хранится только в вашем браузере (localStorage).";
     return `
       ${dashboardUserHeader(user)}
       <div class="field">
@@ -1392,7 +1557,7 @@ const reply = await ai.chat({
   message: "Привет, Zangets!"
 });</code></pre>
       </div>
-      <div class="api-warning">${ICONS.alert}<span>Никому не показывайте ключ. В демо-версии он хранится только в вашем браузере (localStorage).</span></div>
+      <div class="api-warning">${ICONS.alert}<span>${apiNote}</span></div>
     `;
   }
 
@@ -1467,7 +1632,7 @@ const reply = await ai.chat({
     }
   }
 
-  function handleDashboardClick(event) {
+  async function handleDashboardClick(event) {
     const actionEl = event.target.closest("[data-dashboard-action]");
     if (!actionEl) return;
     const action = actionEl.dataset.dashboardAction;
@@ -1478,6 +1643,22 @@ const reply = await ai.chat({
     if (action === "set-plan") {
       const planKey = actionEl.dataset.plan;
       if (!PLANS[planKey] || planKey === user.plan) return;
+      if (apiMode) {
+        actionEl.disabled = true;
+        try {
+          const data = await apiRequest("/api/dashboard/plan", { method: "POST", body: { plan: planKey } });
+          serverUser = normalizeUser(data.user);
+          refreshDashboard();
+          const closeBtn = $("#dashboard-modal .modal-close");
+          if (closeBtn) closeBtn.focus({ preventScroll: true });
+          toast(`Тариф ${PLANS[planKey].name} подключён (демо).`);
+        } catch (err) {
+          actionEl.disabled = false;
+          if (err.status === 401) handleSessionExpired();
+          else toast(err.message || "Не удалось сменить тариф. Попробуйте ещё раз.", "error");
+        }
+        return;
+      }
       const limits = PLANS[planKey].limits;
       const usage = {
         requests: Math.round(limits.requests * (0.14 + Math.random() * 0.16)),
@@ -1495,13 +1676,37 @@ const reply = await ai.chat({
       const toggleBtn = $('#dashboard-body [data-dashboard-action="toggle-key"]');
       if (toggleBtn) toggleBtn.focus({ preventScroll: true });
     } else if (action === "copy-key") {
-      const key = user.apiKey || generateApiKey();
-      if (!user.apiKey) updateUser(user.id, { apiKey: key });
+      let key = user.apiKey;
+      if (!key && !apiMode) {
+        key = generateApiKey();
+        updateUser(user.id, { apiKey: key });
+      }
+      if (!key) {
+        toast("Ключ ещё не создан. Перегенерируйте его и попробуйте снова.", "error");
+        return;
+      }
       copyText(key).then((ok) => {
         if (ok) toast("API-ключ скопирован в буфер обмена.");
         else toast("Не удалось скопировать ключ. Выделите его вручную.", "error");
       });
     } else if (action === "regen-key") {
+      if (apiMode) {
+        actionEl.disabled = true;
+        try {
+          const data = await apiRequest("/api/dashboard/api-key", { method: "POST", body: {} });
+          serverUser = normalizeUser(data.user);
+          apiRevealed = true;
+          refreshDashboard();
+          const regenBtn = $('#dashboard-body [data-dashboard-action="regen-key"]');
+          if (regenBtn) regenBtn.focus({ preventScroll: true });
+          toast("Новый API-ключ создан. Старый ключ больше не действует.");
+        } catch (err) {
+          actionEl.disabled = false;
+          if (err.status === 401) handleSessionExpired();
+          else toast(err.message || "Не удалось создать ключ. Попробуйте ещё раз.", "error");
+        }
+        return;
+      }
       const newKey = generateApiKey();
       updateUser(user.id, { apiKey: newKey });
       apiRevealed = true;
@@ -1772,6 +1977,7 @@ const reply = await ai.chat({
     });
 
     updateAuthUI();
+    initApiMode();
   }
 
   /* ========================================================================
@@ -1840,7 +2046,7 @@ const reply = await ai.chat({
     const submitBtn = form.querySelector('button[type="submit"]');
     let submitting = false;
 
-    form.addEventListener("submit", (event) => {
+    form.addEventListener("submit", async (event) => {
       event.preventDefault();
       if (submitting) return;
       clearFormErrors(form);
@@ -1883,24 +2089,40 @@ const reply = await ai.chat({
         submitBtn.disabled = true;
         submitBtn.textContent = "Отправляем…";
       }
-      window.setTimeout(() => {
-        submitting = false;
-        const messages = readStorage(MESSAGES_KEY, []);
-        const list = Array.isArray(messages) ? messages : [];
-        list.push({ id: `m_${Date.now().toString(36)}`, name, email, topic, message, createdAt: Date.now() });
-        writeStorage(MESSAGES_KEY, list.slice(-30));
+      try {
+        await detectApi();
+        if (apiMode) {
+          await apiRequest("/api/contact", {
+            method: "POST",
+            body: { name, email, topic, message },
+            auth: false,
+          });
+        } else {
+          // Demo mode: keep the local copy for preview builds.
+          await new Promise((resolve) => window.setTimeout(resolve, 550));
+          const messages = readStorage(MESSAGES_KEY, []);
+          const list = Array.isArray(messages) ? messages : [];
+          list.push({ id: `m_${Date.now().toString(36)}`, name, email, topic, message, createdAt: Date.now() });
+          writeStorage(MESSAGES_KEY, list.slice(-30));
+        }
         form.reset();
+        if (success) {
+          const nameEl = $("#contact-success-text");
+          if (nameEl) nameEl.textContent = apiMode
+            ? `Спасибо, ${name}! Сообщение отправлено на сервер ZangetsAi. Мы ответим на ${email} в течение рабочего дня.`
+            : `Спасибо, ${name}! Сообщение отправлено (демо). Мы ответим на ${email} в течение рабочего дня.`;
+          success.hidden = false;
+        }
+        toast("Сообщение отправлено. Спасибо за обратную связь!");
+      } catch (err) {
+        toast(err.message || "Не удалось отправить сообщение. Попробуйте ещё раз.", "error");
+      } finally {
+        submitting = false;
         if (submitBtn) {
           submitBtn.disabled = false;
           submitBtn.textContent = "Отправить сообщение";
         }
-        if (success) {
-          const nameEl = $("#contact-success-text");
-          if (nameEl) nameEl.textContent = `Спасибо, ${name}! Сообщение отправлено (демо). Мы ответим на ${email} в течение рабочего дня.`;
-          success.hidden = false;
-        }
-        toast("Сообщение отправлено. Спасибо за обратную связь!");
-      }, 550);
+      }
     });
   }
 
