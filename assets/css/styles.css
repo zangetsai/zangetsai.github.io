@@ -2524,7 +2524,8 @@ main [id] {
   position: fixed;
   inset: 0;
   z-index: 9999;
-  background: transparent;
+  /* Light dimming scrim: the page underneath stays visible but the animation reads darker. */
+  background: rgba(5, 11, 10, 0.42);
   overflow: hidden;
   pointer-events: auto;
   touch-action: none;
