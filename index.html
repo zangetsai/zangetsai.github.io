@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CorexAi — интеллект нового поколения</title>
+  <meta name="description" content="CorexAi — единая платформа для доступа к передовым ИИ-моделям, агентам и генерации изображений. Быстрый API, прозрачные лимиты и понятные тарифы.">
+  <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>html{background:#050b0a}</style>
+  <script>
+    try { if (sessionStorage.getItem("corexai:transition")) document.documentElement.classList.add("is-arriving"); } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+  <div id="app-shell">
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="index.html" data-transition aria-label="CorexAi — на главную">
+          <span class="brand-mark"><img src="assets/img/logo.svg" alt="" width="42" height="42"></span>
+          <span class="brand-name">Corex<span>Ai</span></span>
+        </a>
+        <nav class="main-nav" id="main-nav" aria-label="Основная навигация">
+          <a href="index.html" data-transition data-nav="home">Главная</a>
+          <a href="about.html" data-transition data-nav="about">О нас</a>
+          <a href="contacts.html" data-transition data-nav="contacts">Контакты</a>
+          <a href="faq.html" data-transition data-nav="faq">Вопросы</a>
+        </nav>
+        <div class="header-actions">
+          <div class="profile-wrap">
+            <button type="button" class="profile-btn" id="profile-btn" aria-haspopup="true" aria-expanded="false" aria-controls="profile-menu" aria-label="Профиль — войти или зарегистрироваться">
+              <span class="user-avatar" id="profile-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
+              <span class="profile-label" id="profile-label">Профиль</span>
+              <svg class="profile-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="profile-menu" id="profile-menu" hidden></div>
+          </div>
+          <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="main-nav" aria-label="Открыть меню">
+            <svg class="icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="container hero-grid">
+          <div class="hero-copy">
+            <div class="eyebrow-pill"><span class="eyebrow-dot"></span>Новое поколение ИИ · GPT-6.1 Sol уже доступен</div>
+            <h1 class="hero-title">Интеллект, который <span class="grad-text">расширяет границы</span></h1>
+            <p class="hero-lead">CorexAi объединяет передовые модели, автономных агентов и генерацию контента в одном API. Подключайтесь за минуты, платите только за то, что используете.</p>
+            <div class="hero-cta">
+              <button type="button" class="btn btn-primary" data-open-auth="register">
+                Создать аккаунт
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </button>
+              <a class="btn btn-ghost" href="#features">Изучить возможности</a>
+            </div>
+            <div class="hero-stats">
+              <div class="hero-stat"><strong>99,98%</strong><span>стабильность API</span></div>
+              <div class="hero-stat"><strong>120+</strong><span>моделей в каталоге</span></div>
+              <div class="hero-stat"><strong>~40 мс</strong><span>средний отклик</span></div>
+            </div>
+          </div>
+
+          <div class="hero-visual" aria-hidden="true">
+            <div class="orb-stage">
+              <div class="orb-glow"></div>
+              <div class="orb-ring orb-ring--outer"></div>
+              <div class="orb-ring orb-ring--mid"></div>
+              <div class="orb-ring orb-ring--inner"></div>
+              <div class="orb-core">
+                <img src="assets/img/logo.svg" alt="" width="300" height="300">
+              </div>
+              <div class="float-chip float-chip--1"><i></i>GPT-6.1 Sol</div>
+              <div class="float-chip float-chip--2"><i></i>Agents</div>
+              <div class="float-chip float-chip--3"><i></i>Vision</div>
+              <div class="float-chip float-chip--4"><i></i>Image Gen</div>
+            </div>
+            <div class="code-card">
+              <div class="code-card-head"><span></span><span></span><span></span><em>corex.ts</em></div>
+              <div><span class="c-key">const</span> ai = <span class="c-key">new</span> <span class="c-fn">CorexAI</span>();</div>
+              <div><span class="c-key">const</span> res = <span class="c-key">await</span> ai.<span class="c-fn">chat</span>({</div>
+              <div>&nbsp;&nbsp;model: <span class="c-str">"gpt-6.1-sol"</span>,</div>
+              <div>&nbsp;&nbsp;stream: <span class="c-num">true</span></div>
+              <div>}); <span class="c-mut">// 41 ms</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="tech-strip">
+        <div class="container tech-row">
+          <span>Работает с вашим стеком</span>
+          <ul class="tech-list">
+            <li>Python</li>
+            <li>JavaScript</li>
+            <li>TypeScript</li>
+            <li>REST API</li>
+            <li>WebSocket</li>
+            <li>Docker</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section" id="features">
+        <div class="container">
+          <div class="section-head" data-reveal>
+            <span class="kicker">Возможности</span>
+            <h2 class="section-title">Всё необходимое для ИИ-продукта — в одном месте</h2>
+            <p class="section-lead">Забудьте о десятке несовместимых интеграций. CorexAi берёт на себя маршрутизацию запросов, биллинг и инфраструктуру.</p>
+          </div>
+
+          <div class="features-grid">
+            <article class="card feature-card" data-reveal>
+              <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 2 7l10 5 10-5-10-5ZM2 17l10 5 10-5M2 12l10 5 10-5"/></svg></div>
+              <h3>Единый API ко всем моделям</h3>
+              <p>GPT, Claude, Gemini, Mistral и открытые модели через один понятный интерфейс. Меняйте модель одной строкой кода.</p>
+            </article>
+            <article class="card feature-card" data-reveal style="--reveal-delay: 70ms">
+              <div class="feature-icon feature-icon--gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 8V4M8 14h.01M16 14h.01M9 17h6"/></svg></div>
+              <h3>Агенты и автоматизация</h3>
+              <p>Создавайте агентов, которые сами планируют шаги, вызывают инструменты и доводят сложные задачи до результата.</p>
+            </article>
+            <article class="card feature-card" data-reveal style="--reveal-delay: 140ms">
+              <div class="feature-icon feature-icon--blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></div>
+              <h3>Текст, изображения и видео</h3>
+              <p>Генерируйте иллюстрации, маркетинговые материалы и видео по описанию — без переключения между сервисами.</p>
+            </article>
+            <article class="card feature-card" data-reveal>
+              <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7"/></svg></div>
+              <h3>Контекст до 1 млн токенов</h3>
+              <p>Анализируйте большие документы, кодовые базы и целые диалоги без потери смысла и длинных цепочек рассуждений.</p>
+            </article>
+            <article class="card feature-card" data-reveal style="--reveal-delay: 70ms">
+              <div class="feature-icon feature-icon--gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg></div>
+              <h3>Безопасность и приватность</h3>
+              <p>Шифрование данных, региональные серверы и гибкие политики хранения. Ваши запросы не используются для обучения.</p>
+            </article>
+            <article class="card feature-card" data-reveal style="--reveal-delay: 140ms">
+              <div class="feature-icon feature-icon--blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5M4 19h16"/><path d="m7 15 4-4 3 3 5-6"/></svg></div>
+              <h3>Прозрачные лимиты и аналитика</h3>
+              <p>Следите за расходами токенов, запросов и изображений в реальном времени. Никаких скрытых списаний и сюрпризов в конце месяца.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section--tight">
+        <div class="container">
+          <div class="section-head section-head--center" data-reveal>
+            <span class="kicker">Как это работает</span>
+            <h2 class="section-title">От идеи до первого запроса — три шага</h2>
+          </div>
+          <div class="steps-grid">
+            <article class="card step-card" data-reveal>
+              <span class="step-num">01</span>
+              <h3>Создайте аккаунт</h3>
+              <p>Зарегистрируйтесь за пару минут и получите доступ к личному кабинету с тарифами и статистикой.</p>
+            </article>
+            <article class="card step-card" data-reveal style="--reveal-delay: 80ms">
+              <span class="step-num">02</span>
+              <h3>Получите API-ключ</h3>
+              <p>Откройте раздел «Api» в профиле и сгенерируйте ключ. Храните его в безопасности и передавайте только в заголовке запроса.</p>
+            </article>
+            <article class="card step-card" data-reveal style="--reveal-delay: 160ms">
+              <span class="step-num">03</span>
+              <h3>Запускайте задачи</h3>
+              <p>Отправляйте запросы через SDK или обычный HTTP. Переключайте модели и масштабируйте нагрузку без переписывания кода.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="pricing">
+        <div class="container">
+          <div class="section-head section-head--center" data-reveal>
+            <span class="kicker">Тарифы</span>
+            <h2 class="section-title">Простые цены без скрытых платежей</h2>
+            <p class="section-lead">Начните бесплатно и перейдите на Pro или Ultra, когда задач станет больше.</p>
+          </div>
+          <div class="pricing-grid">
+            <article class="price-card" data-reveal>
+              <div class="price-name">Free</div>
+              <div class="price-value">0 ₽ <small>навсегда</small></div>
+              <p class="price-desc">Для знакомства с платформой и личных экспериментов.</p>
+              <ul class="price-list">
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg>200 запросов в месяц</li>
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg>500 000 токенов</li>
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg>20 изображений</li>
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg>Базовые модели</li>
+              </ul>
+              <button type="button" class="btn btn-ghost btn-block" data-open-auth="register">Начать бесплатно</button>
+            </article>
+            <article class="price-card price-card--featured" data-reveal style="--reveal-delay: 80ms">
+              <span class="price-badge">Популярный</span>
+              <div class="price-name">Pro</div>
+              <div class="price-value">990 ₽ <small>/ мес</small></div>
+              <p class="price-desc">Для разработчиков и небольших команд.</p>
+              <ul class="price-list">
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg>10 000 запросов в месяц</li>
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg>20 000 000 токенов</li>
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg>1 000 изображений</li>
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg>Все модели, включая GPT-6.1 Sol</li>
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg>Приоритетная очередь</li>
+              </ul>
+              <button type="button" class="btn btn-primary btn-block" data-open-auth="register">Выбрать Pro</button>
+            </article>
+            <article class="price-card" data-reveal style="--reveal-delay: 160ms">
+              <div class="price-name">Ultra</div>
+              <div class="price-value">2 490 ₽ <small>/ мес</small></div>
+              <p class="price-desc">Максимальные лимиты и приоритетная поддержка.</p>
+              <ul class="price-list">
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg>100 000 запросов в месяц</li>
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg>200 000 000 токенов</li>
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg>10 000 изображений</li>
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg>Выделенные мощности</li>
+                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg>Персональный менеджер</li>
+              </ul>
+              <button type="button" class="btn btn-ghost btn-block" data-open-auth="register">Выбрать Ultra</button>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section--tight">
+        <div class="container">
+          <div class="cta-band" data-reveal>
+            <div>
+              <h2>Готовы собрать свой первый ИИ-продукт на CorexAi?</h2>
+              <p>Создайте аккаунт, получите API-ключ и сделайте первый запрос уже сегодня. Бесплатный тариф не требует карты.</p>
+            </div>
+            <div class="cta-actions">
+              <button type="button" class="btn btn-primary" data-open-auth="register">Создать аккаунт</button>
+              <a class="btn btn-ghost" href="faq.html" data-transition>Остались вопросы?</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <a class="brand" href="index.html" data-transition aria-label="CorexAi — на главную">
+              <span class="brand-mark"><img src="assets/img/logo.svg" alt="" width="42" height="42"></span>
+              <span class="brand-name">Corex<span>Ai</span></span>
+            </a>
+            <p>Единая платформа для доступа к передовым ИИ-моделям, агентам и генерации контента. Создавайте больше — тратьте меньше времени на инфраструктуру.</p>
+          </div>
+          <div class="footer-col">
+            <h3>Навигация</h3>
+            <ul>
+              <li><a href="index.html" data-transition>Главная</a></li>
+              <li><a href="about.html" data-transition>О нас</a></li>
+              <li><a href="contacts.html" data-transition>Контакты</a></li>
+              <li><a href="faq.html" data-transition>Вопросы</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <h3>Пользователю</h3>
+            <ul>
+              <li><button type="button" data-open-auth="register">Регистрация</button></li>
+              <li><button type="button" data-open-auth="login">Вход в аккаунт</button></li>
+              <li><button type="button" data-open-auth="login">Личный кабинет</button></li>
+            </ul>
+          </div>
+          <div class="footer-col footer-col--contacts">
+            <h3>Контакты</h3>
+            <address>
+              <a href="mailto:support@corexai.ru">support@corexai.ru</a>
+              <span>Telegram: @corexai_support</span>
+              <span>Москва, Пресненская наб., 12</span>
+            </address>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>© <span data-year>2026</span> CorexAi. Все права защищены.</span>
+          <span>Сделано с заботой об <span>интеллекте</span>.</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="assets/js/app.js" defer></script>
+</body>
+</html>
