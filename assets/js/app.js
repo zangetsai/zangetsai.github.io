@@ -139,22 +139,162 @@
     m: "#5c7871",
     prop: "#e9bf6d",
   };
-  const CODE_LINES = [
-    [["const ", "kw"], ["client", "v"], [" = ", "p"], ["new ", "kw"], ["ZangetsAI", "fn"], ["({ ", "p"], ["apiKey", "prop"], [" });", "p"]],
-    [["const ", "kw"], ["reply", "v"], [" = ", "p"], ["await ", "kw"], ["client", "v"], [".infer", "fn"], ["({", "p"], [" model", "prop"], [": ", "p"], ['"gpt-6.1-sol"', "str"], [" });", "p"]],
-    [["// ", "m"], ["ZangetsAi runtime · model router · tools · memory", "m"]],
-    [["for ", "kw"], ["await ", "kw"], ["(const ", "kw"], ["chunk", "v"], [" of ", "kw"], ["reply", "v"], [".stream", "fn"], ["()) { ", "p"], ["process", "fn"], ["(chunk", "v"], ["); }", "p"]],
-    [["export ", "kw"], ["async function ", "kw"], ["runAgent", "fn"], ["(task, ctx) {", "p"]],
-    [["  const ", "kw"], ["plan", "v"], [" = ", "p"], ["await ", "kw"], ["zangets", "v"], [".agents", "fn"], [".plan", "fn"], ["(task);", "p"]],
-    [["  return ", "kw"], ["zangets", "v"], [".images", "fn"], [".generate", "fn"], ["({ ", "p"], ["prompt", "prop"], [": ", "p"], ["task", "v"], [" });", "p"]],
-    [["}", "p"]],
-    [["if ", "kw"], ["(", "p"], ["usage", "v"], [".tokens ", "prop"], ["> ", "p"], ["limit", "v"], [") ", "p"], ["throw ", "kw"], ["new ", "kw"], ["LimitError", "fn"], ["();", "p"]],
-    [["const ", "kw"], ["{ data, usage }", "v"], [" = ", "p"], ["await ", "kw"], ["api", "v"], [".post", "fn"], ['("/v1/chat", payload);', "str"]],
-    [["router", "v"], [".register", "fn"], ["({ ", "p"], ["model", "prop"], [": ", "p"], ['"gpt-6.1-sol"', "str"], [", ", "p"], ["vision", "prop"], [": ", "p"], ["true", "num"], [" });", "p"]],
-    [["await ", "kw"], ["db", "v"], [".save", "fn"], ["({ ", "p"], ["userId", "prop"], [": ", "p"], ["ctx", "v"], [".id, ", "p"], ["tokens", "prop"], [": ", "p"], ["128000", "num"], [" });", "p"]],
-    [["socket", "v"], [".on", "fn"], ['("token"', "str"], [", ", "p"], ["(t) => ", "p"], ["render", "fn"], ["(t));", "p"]],
-    [["// ", "m"], ["latency: 41ms · region: eu-central · status: 200", "m"]],
+  const CODE_TOKEN_RE = /("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|(\b(?:const|let|var|function|return|if|else|for|of|in|while|await|async|class|new|try|catch|throw|import|export|from|typeof|instanceof|this|null|true|false|undefined|break|continue|switch|case|default|do|yield|static|get|set)\b)|(\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_$][\w$]*)(?=\s*\()|(\b[A-Za-z_$][\w$]*)(?=\s*:)|([{}()[\];,.:=+\-*\/%<>!&|?~^]+)|(\s+)|(\b[A-Za-z_$][\w$]*\b)/g;
+
+  function tokenizeCodeLine(line) {
+    const tokens = [];
+    let last = 0;
+    let match;
+    CODE_TOKEN_RE.lastIndex = 0;
+    while ((match = CODE_TOKEN_RE.exec(line))) {
+      if (match.index > last) tokens.push([line.slice(last, match.index), "v"]);
+      const text = match[0];
+      let key = "v";
+      if (match[1]) key = "str";
+      else if (match[2]) key = "kw";
+      else if (match[3]) key = "num";
+      else if (match[4]) key = "fn";
+      else if (match[5]) key = "prop";
+      else if (match[6]) key = "p";
+      tokens.push([text, key]);
+      last = match.index + text.length;
+    }
+    if (last < line.length) tokens.push([line.slice(last), "v"]);
+    return tokens;
+  }
+
+  // Code lines shown sweeping across the screen during the page transition.
+  const CODE_SOURCE = [
+    "const config = {",
+    '  version: "1.0",',
+    "  debug: false,",
+    "  options: {",
+    "    retries: 3,",
+    "    timeout: 5000,",
+    "    cache: true,",
+    '    locale: "ru-RU"',
+    "  }",
+    "};",
+    "const sorted = [...result].sort((a, b) => a.value - b.value);",
+    'const payload = { items: sorted, meta: { count: result.length, source: "api" } };',
+    "return JSON.stringify(payload);",
+    "const tree = (root) => {",
+    "  const traverse = (node, cb) => {",
+    "    cb(node);",
+    "    if (node.children) {",
+    "      node.children.forEach((child) => traverse(child, cb));",
+    "    }",
+    "  };",
+    "  traverse(root, () => {});",
+    "  return root;",
+    "};",
+    "const filter = (arr, fn) => {",
+    "  const out = [];",
+    "  for (const v of arr) {",
+    "    if (fn(v)) out.push(v);",
+    "  }",
+    "  return out;",
+    "};",
+    "const sum = arr => arr.reduce((a, b) => a + b, 0);",
+    "const sum1 = (arr) => arr.reduce((a, b) => a + b, 0);",
+    "const unique = arr => [...new Set(arr)];",
+    "const sum2 = (a, b) => a + b;",
+    "const sum3 = (arr) => arr.reduce((a, b) => a + b, 0);",
+    "const concat = (a, b) => a.concat(b);",
+    "const cat = (a, b) => a.concat(b);",
+    "const result = (a, b) => a.concat(b);",
+    "const fetchData = async () => {",
+    '  const res = await fetch("/api/data");',
+    "  const data = await res.json();",
+    "  return data;",
+    "};",
+    "const cache = new Map();",
+    "const memo = (fn) => {",
+    "  const cache = new Map();",
+    "  return (...args) => {",
+    "    const key = JSON.stringify(args);",
+    "    if (cache.has(key)) return cache.get(key);",
+    "    const value = fn(...args);",
+    "    cache.set(key, value);",
+    "    return value;",
+    "  };",
+    "};",
+    "const debounce = (fn, delay) => {",
+    "  let timer;",
+    "  return (...args) => {",
+    "    clearTimeout(timer);",
+    "    timer = setTimeout(() => fn(...args), delay);",
+    "  };",
+    "};",
+    "const throttle = (fn, limit) => {",
+    "  let wait = false;",
+    "  return (...args) => {",
+    "    if (wait) return;",
+    "    fn(...args);",
+    "    wait = true;",
+    "    setTimeout(() => { wait = false; }, limit);",
+    "  };",
+    "};",
+    "const formatDate = (date) => {",
+    "  const d = new Date(date);",
+    "  return d.toISOString().slice(0, 10);",
+    "};",
+    "const parseJSON = (str) => {",
+    "  try { return JSON.parse(str); } catch (err) { return null; }",
+    "};",
+    "class EventEmitter {",
+    "  constructor() { this.events = {}; }",
+    "  on(name, fn) { (this.events[name] ||= []).push(fn); }",
+    "  emit(name, ...args) { (this.events[name] || []).forEach((fn) => fn(...args)); }",
+    "}",
+    "class Node {",
+    "  constructor(value) { this.value = value; this.next = null; }",
+    "}",
+    "const createStore = (reducer) => {",
+    '  let state = reducer(undefined, { type: "@@INIT" });',
+    "  const listeners = new Set();",
+    "  return {",
+    "    getState: () => state,",
+    "    dispatch: (action) => { state = reducer(state, action); listeners.forEach((fn) => fn()); },",
+    "    subscribe: (fn) => { listeners.add(fn); return () => listeners.delete(fn); }",
+    "  };",
+    "};",
+    'const logger = { log: (...args) => console.log("[LOG]", ...args) };',
+    "const sleep = (ms) => new Promise((r) => setTimeout(r, ms));",
+    "const retry = async (fn, attempts = 3) => {",
+    "  for (let i = 0; i < attempts; i += 1) {",
+    "    try { return await fn(); } catch (err) { if (i === attempts - 1) throw err; }",
+    "  }",
+    "};",
+    "const pipeline = (...fns) => (x) => fns.reduce((v, f) => f(v), x);",
+    "const isEven = n => n % 2 === 0;",
+    "const range = (start, end) => Array.from({ length: end - start }, (_, i) => start + i);",
+    "const chunk = (arr, size) => Array.from({ length: Math.ceil(arr.length / size) }, (_, i) => arr.slice(i * size, i * size + size));",
+    "const flatten = arr => arr.reduce((acc, val) => acc.concat(Array.isArray(val) ? flatten(val) : val), []);",
+    "const groupBy = (arr, key) => arr.reduce((acc, item) => { (acc[item[key]] ||= []).push(item); return acc; }, {});",
+    "const pick = (obj, keys) => keys.reduce((acc, key) => { if (key in obj) acc[key] = obj[key]; return acc; }, {});",
+    "const omit = (obj, keys) => Object.keys(obj).filter((k) => !keys.includes(k)).reduce((acc, k) => { acc[k] = obj[k]; return acc; }, {});",
+    "const clone = (obj) => JSON.parse(JSON.stringify(obj));",
+    "const uuid = () => crypto.randomUUID();",
+    "const hash = (str) => {",
+    "  let h = 0;",
+    "  for (let i = 0; i < str.length; i += 1) {",
+    "    h = (h << 5) - h + str.charCodeAt(i);",
+    "    h |= 0;",
+    "  }",
+    "  return h.toString(16);",
+    "};",
+    "const readFile = async (path) => {",
+    '  const fs = await import("fs/promises");',
+    '  return fs.readFile(path, "utf8");',
+    "};",
+    "const writeFile = async (path, data) => {",
+    '  const fs = await import("fs/promises");',
+    "  return fs.writeFile(path, data);",
+    "};",
   ];
+  const CODE_LINES = CODE_SOURCE.map(tokenizeCodeLine);
+
 
   let samplesPromise = null;
   let transitioning = false;
@@ -284,22 +424,10 @@
     return { overlay, canvas, ctx, w, h };
   }
 
-  function paintBackdrop(ctx, w, h, glowStrength = 0) {
-    ctx.setTransform(ctx.getTransform());
+  function paintBackdrop(ctx, w, h) {
+    // Transparent overlay: clear the frame so the page underneath stays visible.
     ctx.globalAlpha = 1;
-    ctx.fillStyle = "#050b0a";
-    ctx.fillRect(0, 0, w, h);
-    if (glowStrength > 0) {
-      const cx = w / 2;
-      const cy = h / 2;
-      const radius = Math.min(w, h) * 0.62;
-      const grad = ctx.createRadialGradient(cx, cy, 10, cx, cy, radius);
-      grad.addColorStop(0, `rgba(38, 190, 148, ${0.18 * glowStrength})`);
-      grad.addColorStop(0.5, `rgba(14, 93, 74, ${0.09 * glowStrength})`);
-      grad.addColorStop(1, "rgba(5, 11, 10, 0)");
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, w, h);
-    }
+    ctx.clearRect(0, 0, w, h);
   }
 
   function buildCodeRows(ctx, w, h) {
@@ -395,15 +523,15 @@
   function drawGlyphParticles(ctx, particles, t, w, h) {
     const start = TIMING.formStart;
     const rotProgress = clamp((t - start) / (TIMING.rotateEnd - start));
-    const rotation = Math.PI * 2 * easeInOutSine(rotProgress);
-    const cos = Math.cos(rotation);
-    const sin = Math.sin(rotation);
-    const glow = clamp((t - start) / 420);
+    // Spin around the vertical axis so the logo turns horizontally, like a coin.
+    const spin = Math.PI * 2 * easeInOutSine(rotProgress);
+    const cos = Math.cos(spin);
+    const sin = Math.sin(spin);
     const first = particles[0];
     if (!first) return;
     const { logoSize, cx, cy, fontSize } = getLogoLayout(w, h);
 
-    paintBackdrop(ctx, w, h, glow);
+    paintBackdrop(ctx, w, h);
 
     ctx.font = `700 ${fontSize}px "JetBrains Mono", "Cascadia Code", Consolas, monospace`;
     ctx.textAlign = "center";
@@ -415,15 +543,17 @@
       const eased = easeInOutCubic(local);
       const dx = (p.nx - 0.5) * logoSize;
       const dy = (p.ny - 0.5) * logoSize;
-      const targetX = cx + dx * cos - dy * sin;
-      const targetY = cy + dx * sin + dy * cos;
       const sx = p.startX - cx;
       const sy = p.startY - cy;
-      const startX = cx + sx * cos - sy * sin;
-      const startY = cy + sx * sin + sy * cos;
+      // Horizontal 3D turn: the x axis compresses while depth shifts the silhouette.
+      const targetX = cx + dx * cos;
+      const targetY = cy + dy + dx * sin * 0.12;
+      const startX = cx + sx * cos;
+      const startY = cy + sy + sx * sin * 0.12;
       const x = startX + (targetX - startX) * eased;
       const y = startY + (targetY - startY) * eased;
-      ctx.globalAlpha = Math.min(1, local * 2.8);
+      const facing = 0.4 + 0.6 * Math.abs(cos);
+      ctx.globalAlpha = Math.min(1, local * 2.8) * facing;
       ctx.fillStyle = p.colorHex;
       ctx.fillText(p.glyph, x, y);
     }
@@ -458,7 +588,7 @@
 
     if (REDUCED_MOTION) {
       const { overlay, ctx, w, h } = createOverlay();
-      paintBackdrop(ctx, w, h, 0.4);
+      paintBackdrop(ctx, w, h);
       try {
         sessionStorage.setItem(T_KEY, JSON.stringify({ to: targetUrl, t: Date.now(), reduced: true }));
       } catch (err) {
@@ -488,7 +618,7 @@
     return new Promise(() => {
       const frame = (now) => {
         const t = now - startTime;
-        paintBackdrop(ctx, w, h, 0);
+        paintBackdrop(ctx, w, h);
         if (t < TIMING.formStart + 320) {
           drawRows(ctx, rowData, t, w);
         }
@@ -513,7 +643,7 @@
   }
 
   function drawArrivalCanvas(ctx, w, h, payload) {
-    paintBackdrop(ctx, w, h, 1);
+    paintBackdrop(ctx, w, h);
     const particles = payload.p || [];
     if (!particles.length) return;
     const { logoSize, cx, cy, fontSize } = getLogoLayout(w, h);
@@ -573,7 +703,7 @@
 
     if (REDUCED_MOTION || payload.reduced) {
       const { overlay, ctx, w, h } = createOverlay();
-      paintBackdrop(ctx, w, h, 0.4);
+      paintBackdrop(ctx, w, h);
       requestAnimationFrame(() => {
         html.classList.remove("is-arriving");
         try {
@@ -709,7 +839,7 @@
       period: "/ мес",
       desc: "Для разработчиков и небольших команд.",
       limits: { requests: 10000, tokens: 20000000, images: 1000 },
-      features: ["10 000 запросов в месяц", "20 000 000 токенов", "1 000 изображений", "Все модели, включая GPT-6.1 Sol", "Приоритетная очередь", "Email-поддержка 24/7"],
+      features: ["10 000 запросов в месяц", "20 000 000 токенов", "1 000 изображений", "Все модели, включая GPT-6.3 Astra", "Приоритетная очередь", "Email-поддержка 24/7"],
     },
     ultra: {
       name: "Ultra",
@@ -1258,7 +1388,7 @@ const ai = new ZangetsAI({
 });
 
 const reply = await ai.chat({
-  model: "gpt-6.1-sol",
+  model: "gpt-6.3-astra",
   message: "Привет, Zangets!"
 });</code></pre>
       </div>
@@ -1798,6 +1928,84 @@ const reply = await ai.chat({
     elements.forEach((el) => observer.observe(el));
   }
 
+  function initHeroLogo() {
+    const stage = document.querySelector(".hero-visual .orb-stage");
+    const img = stage ? stage.querySelector(".orb-core img") : null;
+    if (!stage || !img || REDUCED_MOTION) return;
+    let hovering = false;
+    let rafId = 0;
+    let spin = 0;
+    let targetX = 0;
+    let targetY = 0;
+    let currentX = 0;
+    let currentY = 0;
+    let lastX = null;
+    let lastY = null;
+
+    const render = () => {
+      if (!hovering) {
+        rafId = 0;
+        return;
+      }
+      spin = (spin + 0.16) % 360;
+      currentX += (targetX - currentX) * 0.14;
+      currentY += (targetY - currentY) * 0.14;
+      img.style.transform = `perspective(900px) rotateX(${currentX.toFixed(2)}deg) rotateY(${(currentY + spin).toFixed(2)}deg)`;
+      rafId = window.requestAnimationFrame(render);
+    };
+
+    const start = () => {
+      if (hovering) return;
+      hovering = true;
+      stage.classList.add("is-tracking");
+      if (!rafId) rafId = window.requestAnimationFrame(render);
+    };
+
+    const move = (event) => {
+      if (event.pointerType === "touch") return;
+      start();
+      const rect = stage.getBoundingClientRect();
+      const nx = clamp((event.clientX - (rect.left + rect.width / 2)) / (rect.width / 2), -1, 1);
+      const ny = clamp((event.clientY - (rect.top + rect.height / 2)) / (rect.height / 2), -1, 1);
+      let nextY = nx * 22;
+      let nextX = -ny * 16;
+      // Movement itself pushes the logo in the direction the cursor went.
+      if (lastX !== null && lastY !== null) {
+        nextY = clamp(nextY + (event.clientX - lastX) * 0.8, -34, 34);
+        nextX = clamp(nextX - (event.clientY - lastY) * 0.5, -26, 26);
+      }
+      lastX = event.clientX;
+      lastY = event.clientY;
+      targetX = nextX;
+      targetY = nextY;
+    };
+
+    const end = () => {
+      if (!hovering) return;
+      hovering = false;
+      stage.classList.remove("is-tracking");
+      lastX = null;
+      lastY = null;
+      targetX = 0;
+      targetY = 0;
+      currentX = 0;
+      currentY = 0;
+      spin = 0;
+      img.style.transform = "";
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+
+    stage.addEventListener("pointerenter", (event) => {
+      if (event.pointerType !== "touch") start();
+    });
+    stage.addEventListener("pointermove", move);
+    stage.addEventListener("pointerleave", end);
+    stage.addEventListener("pointercancel", end);
+  }
+
   function initMisc() {
     $$("[data-year]").forEach((el) => {
       el.textContent = String(new Date().getFullYear());
@@ -1844,6 +2052,7 @@ const reply = await ai.chat({
     initAuth();
     initFaq();
     initContactForm();
+    initHeroLogo();
     initReveal();
     initMisc();
     initNavigation();
