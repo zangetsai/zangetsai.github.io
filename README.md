@@ -89,6 +89,76 @@ zangetsai/
         └── app.js          # переходы, авторизация, кабинет, FAQ, форма
 ```
 
+## Cloudflare Worker + D1 (опциональный бэкенд)
+
+В папке `cloudflare/` лежит готовый Worker на JavaScript/ESM с базой D1 (SQLite).
+
+**Эндпоинты API:**
+- `GET /api/health` — проверка живости.
+- `POST /api/auth/register` — `{ name, email, password }` → `{ token, user }`.
+- `POST /api/auth/login` — `{ email, password }` → `{ token, user }`.
+- `GET /api/auth/me` — `Authorization: Bearer <token>` → `{ user }`.
+- `POST /api/auth/logout` — `Authorization: Bearer <token>` → `{ ok: true }`.
+- `POST /api/dashboard/plan` — `Authorization: Bearer <token>`, `{ plan }` → `{ user }`.
+- `POST /api/dashboard/api-key` — `Authorization: Bearer <token>` → `{ user }` (перегенерация ключа).
+- `POST /api/contact` — `{ name, email, topic, message }` → `{ ok: true, id, createdAt }`.
+
+**Безопасность:**
+- пароли: PBKDF2-SHA256 (100 000 итераций), соль 16 байт, сравнение в постоянном времени.
+- сессии: токен 32 байта (URL-safe base64), в D1 хранится только SHA-256 хеш токена, TTL 30 дней.
+- CORS: ограничен списком `ALLOWED_ORIGINS` (по умолчанию `https://zangetsai.github.io, http://127.0.0.1:8765, http://localhost:8765`).
+- CSRF: токен в заголовке `Authorization` — cookie не используются.
+- `Content-Security-Policy` и безопасные заголовки добавляются Worker'ом.
+
+**Развёртывание:**
+
+1. Установите Wrangler и войдите:
+   ```powershell
+   npm i -g wrangler
+   wrangler login
+   ```
+
+2. Создайте D1 базу и привяжите её:
+   ```powershell
+   cd cloudflare
+   npm install
+   wrangler d1 create zangetsai-db
+   ```
+   Скопируйте `database_id` из вывода и вставьте в `wrangler.jsonc` вместо `REPLACE_WITH_D1_DATABASE_ID`.
+
+3. Примените миграции (локально для dev / удалённо для продакшена):
+   ```powershell
+   npm run db:local
+   npm run db:remote
+   ```
+
+4. Настройте `vars.ALLOWED_ORIGINS` в `wrangler.jsonc` под свой домен (или оставьте дефолт для GitHub Pages).
+
+5. Деплой:
+   ```powershell
+   npm run deploy
+   ```
+   Wrangler выдаст URL Worker'а (например `https://zangetsai-api.<subdomain>.workers.dev`).
+
+6. Вставьте этот URL в `assets/js/config.js`:
+   ```js
+   window.ZANGETSAI_API_BASE = "https://zangetsai-api.<subdomain>.workers.dev";
+   ```
+
+7. Коммитьте и пушьте изменения в `main` — GitHub Pages пересоберёт сайт.
+
+**Локальная разработка с API:**
+```powershell
+cd cloudflare
+npm run dev          # запускает Worker на http://127.0.0.1:8787
+```
+В отдельном терминале:
+```powershell
+cd zangetsai
+python -m http.server 8765 --bind 127.0.0.1
+```
+Откройте `http://127.0.0.1:8765/index.html?api` — суффикс `?api` заставит фронтенд обращаться к локальному Worker'у вместо `localStorage`.
+
 ## Проверка
 
-Проверено в Chromium (Chrome 159): загрузка всех страниц без ошибок консоли, адаптивность на 1440 / 1024 / 768 / 390 / 320 px, переходы и блокировка ввода, регистрация/вход/выход, смена тарифа, разделы «Лимиты» и «Api», FAQ, форма контактов, кнопка «Назад» и режим уменьшенной анимации.
+Проверено в Chromium (Chrome 159): загрузка всех страниц без ошибок консоли, адаптивность на 1440 / 1024 / 768 / 390 / 320 px, переходы и блокировка ввода, регистрация/вход/выход, смена тарифа, разделы «Лимиты» и «Api», FAQ, форма контактов, кнопка «Назад» и режим уменьшенной анимации. Локальные тесты 99/99, live-тесты 7/7, гибридный режим (localStorage + API) работает.
