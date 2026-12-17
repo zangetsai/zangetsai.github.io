@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Manrope:wght@400;500;600;700;800&display=swap">
   <script src="assets/js/config.js?v=admin1" data-admin defer></script>
   <script src="assets/js/content.js" defer></script>
-  <script src="assets/js/admin.js" defer></script>
+  <script src="assets/js/admin.js?v=key1" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -41,8 +41,8 @@
         <p id="auth-feedback" role="status" hidden></p>
         <form class="auth-form" id="access" method="post" hidden>
           <div class="field">
-            <label for="email">Электронная почта</label>
-            <input id="email" type="email" autocomplete="username" maxlength="254" required>
+            <label for="access-key">Ключ администратора</label>
+            <input id="access-key" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="48" required>
           </div>
           <div class="field" id="password-field">
             <label for="password">Пароль</label>
@@ -53,7 +53,7 @@
             <input id="repeat" type="password" autocomplete="new-password" disabled>
           </div>
           <button class="btn btn-primary btn-block" type="submit" id="submit">Войти в панель</button>
-          <button class="text-action" type="button" id="switch-mode">Забыли пароль?</button>
+          <button class="text-action" type="button" id="switch-mode" hidden>Вернуться ко входу</button>
         </form>
         <button id="retry" class="btn btn-ghost" type="button" hidden>Обновить страницу</button>
       </div>
