@@ -4,7 +4,11 @@
   const byId = (id) => document.getElementById(id);
   const content = window.zangetsContent;
   const access = byId("access");
-  const email = byId("email");
+  const loginField = byId("access-key");
+  // Supabase Auth signs in with an account identifier. The key is normalized
+  // into a non-deliverable internal identifier, so the owner's email is not used.
+  const LOGIN_DOMAIN = "@admin.zangetsai.invalid";
+  const LOGIN_PATTERN = /^[a-z0-9][a-z0-9._-]{3,47}$/;
   const password = byId("password");
   const repeat = byId("repeat");
   const dashboard = byId("dashboard");
@@ -31,24 +35,26 @@
     el.hidden = !text;
   }
 
+  function normalizeKey(value) {
+    return String(value || "").trim().toLowerCase();
+  }
+
   function showAccess(nextMode, text = "", error = false) {
     mode = nextMode;
     const setup = mode === "setup";
-    const reset = mode === "reset";
-    byId("gate-title").textContent = setup ? "Задайте пароль" : reset ? "Восстановление пароля" : "Вход администратора";
+    byId("gate-title").textContent = setup ? "Задайте пароль" : "Вход администратора";
     byId("gate-text").textContent = setup
-      ? "Используйте новый пароль длиной от 12 символов. Затем войдите с этим паролем."
-      : reset ? "Укажите почту владельца, чтобы получить ссылку для установки пароля."
-        : "Войдите с почтой и паролем владельца сайта. Сеанс длится до 30 минут.";
-    email.readOnly = setup;
+      ? "Используйте новый пароль длиной от 12 символов. Затем войдите с ключом и этим паролем."
+      : "Введите ключ администратора и пароль. Сеанс длится до 30 минут.";
+    loginField.readOnly = setup;
     password.value = repeat.value = "";
     password.minLength = setup ? 12 : 1;
     password.autocomplete = setup ? "new-password" : "current-password";
-    password.disabled = byId("password-field").hidden = reset;
+    password.disabled = byId("password-field").hidden = false;
     repeat.disabled = byId("repeat-field").hidden = !setup;
     repeat.required = setup;
-    byId("submit").textContent = setup ? "Сохранить пароль" : reset ? "Отправить ссылку" : "Войти в панель";
-    byId("switch-mode").textContent = mode === "login" ? "Забыли пароль?" : "Вернуться ко входу";
+    byId("submit").textContent = setup ? "Сохранить пароль" : "Войти в панель";
+    byId("switch-mode").hidden = !setup;
     message("auth-feedback", text, error);
     access.hidden = false;
   }
@@ -103,21 +109,21 @@
 
   function authError(error) {
     if (error.status === 429 || error.code === "over_email_send_rate_limit") {
-      return "Достигнут лимит попыток. Попробуйте позже.";
+      return "Слишком много попыток. Попробуйте позже.";
     }
     if (mode === "setup") {
       if (error.code === "same_password") return "Новый пароль должен отличаться от текущего.";
       if (error.code === "weak_password") return "Выберите более сложный пароль.";
-      return "Не удалось установить пароль. Повторите попытку или запросите новую ссылку через «Забыли пароль?»";
+      return "Не удалось установить пароль. Повторите попытку позже.";
     }
     if (isDenied(error) || error.status === 400 || error.status === 422) {
-      return "Проверьте почту и пароль. Доступ есть только у подтверждённого администратора.";
+      return "Проверьте ключ администратора и пароль.";
     }
     return offline;
   }
 
-  async function login() {
-    const { error } = await client.auth.signInWithPassword({ email: email.value.trim(), password: password.value });
+  async function login(key) {
+    const { error } = await client.auth.signInWithPassword({ email: key + LOGIN_DOMAIN, password: password.value });
     password.value = "";
     if (error) throw error;
     try {
@@ -154,12 +160,6 @@
     password.focus();
   }
 
-  async function sendLink() {
-    const { error } = await client.auth.resetPasswordForEmail(email.value.trim(), { redirectTo: location.origin + "/" });
-    if (error) throw error;
-    showAccess("login", "Если адрес зарегистрирован, на него придёт ссылка. Проверьте также папку «Спам».");
-  }
-
   access.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (byId("submit").disabled) return;
@@ -167,8 +167,14 @@
     message("auth-feedback", "Проверяем…");
     try {
       if (mode === "setup") await savePassword();
-      else if (mode === "reset") await sendLink();
-      else await login();
+      else {
+        const key = normalizeKey(loginField.value);
+        if (!LOGIN_PATTERN.test(key)) {
+          message("auth-feedback", "Проверьте ключ администратора.", true);
+          return;
+        }
+        await login(key);
+      }
     } catch (error) {
       message("auth-feedback", authError(error), true);
     } finally {
@@ -181,7 +187,7 @@
       access.hidden = true;
       await signOut();
     }
-    showAccess(mode === "login" ? "reset" : "login");
+    showAccess("login");
   });
   byId("retry").onclick = () => location.reload();
 
@@ -478,11 +484,12 @@
       try {
         if (error || !data.session || !window.zangetsPasswordLink) throw new Error("invalid_link");
         await rpc("setup");
-        email.value = data.session.user.email;
+        const account = data.session.user.email || "";
+        loginField.value = account.endsWith(LOGIN_DOMAIN) ? account.slice(0, -LOGIN_DOMAIN.length) : account;
         showAccess("setup");
       } catch {
         await signOut();
-        showAccess("login", "Ссылка недействительна или доступ не подтверждён. Запросите новую через «Забыли пароль?».", true);
+        showAccess("login", "Ссылка недействительна или доступ не подтверждён. Войдите с ключом и паролем.", true);
       }
       return;
     }
