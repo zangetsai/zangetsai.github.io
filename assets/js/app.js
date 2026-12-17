@@ -1,7 +1,7 @@
 /* ==========================================================================
    ZangetsAi — shared application logic
    - animated code-to-logo page transitions with interaction lock
-   - local demo authentication (localStorage)
+   - Supabase Auth, private profiles and server-issued API keys
    - profile dropdown, subscriptions, limits and API panels
    - FAQ, contact form, reveal animations
    ========================================================================== */
@@ -84,43 +84,6 @@
     alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></svg>',
     info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>',
   };
-
-  /* ========================================================================
-     Password hashing helpers (demo, client-side only)
-     ======================================================================== */
-
-  function randomHex(bytes = 16) {
-    const arr = new Uint8Array(bytes);
-    if (window.crypto && window.crypto.getRandomValues) {
-      window.crypto.getRandomValues(arr);
-    } else {
-      for (let i = 0; i < bytes; i += 1) arr[i] = Math.floor(Math.random() * 256);
-    }
-    return Array.from(arr, (b) => b.toString(16).padStart(2, "0")).join("");
-  }
-
-  async function hashPassword(password, salt) {
-    const text = `${salt}:${password}`;
-    if (window.crypto && window.crypto.subtle) {
-      try {
-        const data = new TextEncoder().encode(text);
-        const digest = await window.crypto.subtle.digest("SHA-256", data);
-        return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
-      } catch (err) {
-        /* fall through to non-crypto fallback */
-      }
-    }
-    let h1 = 0xdeadbeef;
-    let h2 = 0x41c6ce57;
-    for (let i = 0; i < text.length; i += 1) {
-      const ch = text.charCodeAt(i);
-      h1 = Math.imul(h1 ^ ch, 2654435761);
-      h2 = Math.imul(h2 ^ ch, 1597334677);
-    }
-    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
-    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
-    return (h2 >>> 0).toString(16).padStart(8, "0") + (h1 >>> 0).toString(16).padStart(8, "0");
-  }
 
   /* ========================================================================
      Page transition engine
@@ -739,190 +702,93 @@
   }
 
   /* ========================================================================
-     Local storage helpers / auth store
+     Account data. Supabase manages session persistence and token refresh.
      ======================================================================== */
 
-  const USERS_KEY = "zangetsai:users";
-  const SESSION_KEY = "zangetsai:session";
   const MESSAGES_KEY = "zangetsai:messages";
-
-  /* ========================================================================
-     Cloudflare API mode (optional; falls back to localStorage when offline)
-     ======================================================================== */
-
-  const API_TOKEN_KEY = "zangetsai:token";
-  const RAW_API_BASE = typeof window.ZANGETSAI_API_BASE === "string" ? window.ZANGETSAI_API_BASE.trim().replace(/\/+$/, "") : "";
-  const IS_LOCAL_PAGE = location.hostname === "127.0.0.1" || location.hostname === "localhost";
-  // Published pages use the Worker URL from config.js. For local previews, add `?api` to the URL
-  // to use a running `wrangler dev` instance (http://127.0.0.1:8787) instead of localStorage.
-  const ENABLE_LOCAL_API = new URLSearchParams(location.search).has("api");
-  const API_BASE = RAW_API_BASE || (IS_LOCAL_PAGE && ENABLE_LOCAL_API ? "http://127.0.0.1:8787" : "");
-  let apiMode = false;
-  let apiProbe = null;
+  const PROFILE_FIELDS = "user_id,display_name,demo_plan";
+  const CONNECTION_ERROR = "Не удалось подключиться к серверу. Проверьте интернет и обновите страницу.";
+  let cloud = null;
   let serverUser = null;
-
-  function readApiToken() {
-    try {
-      return localStorage.getItem(API_TOKEN_KEY) || "";
-    } catch (err) {
-      return "";
-    }
-  }
-
-  function writeApiToken(token) {
-    try {
-      if (token) localStorage.setItem(API_TOKEN_KEY, token);
-      else localStorage.removeItem(API_TOKEN_KEY);
-    } catch (err) {
-      /* ignore */
-    }
-  }
-
-  function detectApi() {
-    if (!API_BASE) return Promise.resolve(false);
-    if (!apiProbe) {
-      apiProbe = (async () => {
-        const controller = new AbortController();
-        const timer = window.setTimeout(() => controller.abort(), 3000);
-        try {
-          const res = await fetch(`${API_BASE}/api/health`, { signal: controller.signal, cache: "no-store" });
-          if (!res.ok) return false;
-          const data = await res.json();
-          apiMode = Boolean(data && data.ok && data.service === "zangetsai-api");
-        } catch (err) {
-          apiMode = false;
-        } finally {
-          window.clearTimeout(timer);
-        }
-        return apiMode;
-      })();
-    }
-    return apiProbe;
-  }
-
-  async function apiRequest(path, options = {}) {
-    const headers = new Headers(options.headers || {});
-    if (options.body !== undefined && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
-    const token = readApiToken();
-    if (token && options.auth !== false && !headers.has("Authorization")) headers.set("Authorization", `Bearer ${token}`);
-    let res;
-    try {
-      res = await fetch(`${API_BASE}${path}`, {
-        method: options.method || "GET",
-        headers,
-        body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
-        cache: "no-store",
-      });
-    } catch (err) {
-      const networkError = new Error("Не удалось связаться с сервером. Проверьте подключение к интернету и попробуйте ещё раз.");
-      networkError.network = true;
-      throw networkError;
-    }
-    let data = null;
-    try {
-      data = await res.json();
-    } catch (err) {
-      data = null;
-    }
-    if (!res.ok) {
-      const apiError = new Error((data && data.error) || "Ошибка сервера. Попробуйте ещё раз.");
-      apiError.status = res.status;
-      throw apiError;
-    }
-    return data;
-  }
-
-  async function restoreServerSession() {
-    if (!readApiToken()) {
-      serverUser = null;
-      updateAuthUI();
-      return;
-    }
-    try {
-      const data = await apiRequest("/api/auth/me");
-      serverUser = data && data.user ? data.user : null;
-    } catch (err) {
-      if (err && err.status === 401) writeApiToken("");
-      serverUser = null;
-    }
-    updateAuthUI();
-  }
-
-  async function initApiMode() {
-    const enabled = await detectApi();
-    if (!enabled) return;
-    await restoreServerSession();
-  }
-
-  function handleSessionExpired() {
-    writeApiToken("");
-    serverUser = null;
-    closeAllModals();
-    updateAuthUI();
-    toast("Сессия истекла. Войдите снова.", "error");
-  }
-
-  function readStorage(key, fallback) {
-    try {
-      const raw = localStorage.getItem(key);
-      if (!raw) return fallback;
-      return JSON.parse(raw);
-    } catch (err) {
-      return fallback;
-    }
-  }
-
-  function writeStorage(key, value) {
-    try {
-      localStorage.setItem(key, JSON.stringify(value));
-      return true;
-    } catch (err) {
-      return false;
-    }
-  }
-
-  function getUsers() {
-    const users = readStorage(USERS_KEY, []);
-    return Array.isArray(users) ? users : [];
-  }
-
-  function saveUsers(users) {
-    return writeStorage(USERS_KEY, users);
-  }
-
-  function getSession() {
-    const session = readStorage(SESSION_KEY, null);
-    if (!session || typeof session.userId !== "string") return null;
-    return session;
-  }
-
-  function setSession(userId) {
-    writeStorage(SESSION_KEY, { userId, loggedInAt: Date.now() });
-  }
-
-  function clearSession() {
-    try {
-      localStorage.removeItem(SESSION_KEY);
-    } catch (err) {
-      /* ignore */
-    }
-  }
+  let accountRevision = 0;
 
   function getSessionUser() {
-    if (apiMode) return serverUser;
-    const session = getSession();
-    if (!session) return null;
-    const user = getUsers().find((u) => u.id === session.userId);
-    return user || null;
+    return serverUser;
   }
 
-  function updateUser(id, patch) {
-    const users = getUsers();
-    const idx = users.findIndex((u) => u.id === id);
-    if (idx === -1) return null;
-    users[idx] = { ...users[idx], ...patch };
-    saveUsers(users);
-    return users[idx];
+  function clearAccount() {
+    accountRevision += 1;
+    serverUser = null;
+    closeModal(dashboardModal);
+    closeProfileMenu();
+    updateAuthUI();
+  }
+
+  function authError(error) {
+    if (error?.status === 429) return "Слишком много запросов. Попробуйте позже.";
+    switch (error?.code) {
+      case "invalid_credentials": return "Неверный email или пароль.";
+      case "email_not_confirmed": return "Подтвердите email по ссылке из письма.";
+      case "weak_password": return "Выберите более сложный пароль.";
+      case "email_address_invalid": return "Проверьте адрес электронной почты.";
+      case "email_address_not_authorized":
+      case "unexpected_failure": return "Отправка писем подтверждения временно недоступна. Попробуйте позже.";
+      case "user_already_exists": return "Попробуйте войти или проверьте почту.";
+      case "signup_disabled": return "Регистрация временно закрыта.";
+      default: return CONNECTION_ERROR;
+    }
+  }
+
+  async function getProfile(user) {
+    const read = () => cloud.from("profiles").select(PROFILE_FIELDS).eq("user_id", user.id).maybeSingle();
+    let result = await read();
+    if (!result.data && !result.error) {
+      const name = String(user.user_metadata?.display_name || "").trim().slice(0, 80) || "Пользователь";
+      result = await cloud.from("profiles").insert({ display_name: name }).select(PROFILE_FIELDS).single();
+      // A confirmation link and another open tab can initialize the profile together.
+      if (result.error?.code === "23505") result = await read();
+    }
+    if (result.error || result.data?.user_id !== user.id) throw new Error("profile_unavailable");
+    return normalizeUser({ id: user.id, email: user.email, name: result.data.display_name, plan: result.data.demo_plan });
+  }
+
+  async function syncAccount() {
+    const revision = ++accountRevision;
+    try {
+      const { data, error } = await cloud.auth.getUser();
+      if (revision !== accountRevision) return;
+      if (error || !data.user?.email_confirmed_at) throw new Error("unverified_account");
+      const profile = await getProfile(data.user);
+      if (revision !== accountRevision) return;
+      serverUser = profile;
+      updateAuthUI();
+      closeModal(authModal);
+    } catch {
+      if (revision !== accountRevision) return;
+      clearAccount();
+      toast("Не удалось загрузить профиль. Обновите страницу или войдите заново.", "error");
+    }
+  }
+
+  async function initCloud() {
+    cloud = await window.zangetsCloud;
+    if (!cloud) {
+      $("#auth-info").textContent = CONNECTION_ERROR;
+      return;
+    }
+    cloud.auth.onAuthStateChange((event, session) => {
+      if (!session) {
+        clearAccount();
+        return;
+      }
+      if (serverUser?.id === session.user.id && event !== "USER_UPDATED") return;
+      if (serverUser?.id !== session.user.id) clearAccount();
+      // Supabase holds its auth lock during the notification.
+      const revision = accountRevision;
+      window.setTimeout(() => {
+        if (revision === accountRevision) syncAccount();
+      }, 0);
+    });
   }
 
   function escapeHtml(value) {
@@ -975,15 +841,11 @@
       ...user,
       plan,
       usage: {
-        requests: Number.isFinite(usage.requests) ? usage.requests : 34,
-        tokens: Number.isFinite(usage.tokens) ? usage.tokens : 68400,
-        images: Number.isFinite(usage.images) ? usage.images : 3,
+        requests: Number.isFinite(usage.requests) ? usage.requests : 0,
+        tokens: Number.isFinite(usage.tokens) ? usage.tokens : 0,
+        images: Number.isFinite(usage.images) ? usage.images : 0,
       },
     };
-  }
-
-  function generateApiKey() {
-    return `zg_live_${randomHex(20)}`;
   }
 
   function formatNumber(value) {
@@ -998,8 +860,6 @@
   let dashboardModal = null;
   let toastRegion = null;
   let lastFocusedElement = null;
-  let currentDashboardView = "subscriptions";
-  let apiRevealed = false;
 
   function toast(message, type = "success") {
     if (!toastRegion) return;
@@ -1068,6 +928,16 @@
   function closeModal(modal) {
     if (!modal || modal.hidden) return;
     modal.hidden = true;
+    if (modal === dashboardModal) {
+      $("#dashboard-body").replaceChildren();
+    } else if (modal === authModal) {
+      $$("form", modal).forEach((form) => form.reset());
+      $$("[data-password-toggle]", modal).forEach((button) => {
+        document.getElementById(button.dataset.passwordToggle).type = "password";
+        button.innerHTML = ICONS.eye;
+        button.setAttribute("aria-label", "Показать пароль");
+      });
+    }
     if (($("#auth-modal")?.hidden ?? true) && ($("#dashboard-modal")?.hidden ?? true)) {
       html.classList.remove("has-modal");
     }
@@ -1140,7 +1010,7 @@
           ${ICONS.gauge}<span>Лимиты</span>
         </button>
         <button type="button" class="profile-action" role="menuitem" data-profile-action="api">
-          ${ICONS.key}<span>Api</span>
+          ${ICONS.key}<span>API</span>
         </button>
         <div class="profile-divider" role="separator"></div>
         <button type="button" class="profile-action profile-action--logout" role="menuitem" data-profile-action="logout">
@@ -1197,6 +1067,7 @@
 
   function setAuthTab(mode) {
     const isRegister = mode === "register";
+    $("#auth-message").hidden = true;
     $$(".auth-tab").forEach((tab) => {
       const active = tab.dataset.authTab === (isRegister ? "register" : "login");
       tab.classList.toggle("is-active", active);
@@ -1286,39 +1157,17 @@
 
     const submitBtn = form.querySelector('button[type="submit"]');
     if (submitBtn) submitBtn.disabled = true;
+    $("#auth-message").hidden = true;
     try {
-      await detectApi();
-      if (apiMode) {
-        try {
-          const data = await apiRequest("/api/auth/login", { method: "POST", body: { email, password }, auth: false });
-          writeApiToken(data.token);
-          serverUser = data.user;
-          updateAuthUI();
-          closeModal(authModal);
-          form.reset();
-          toast(`С возвращением, ${data.user.name}!`);
-        } catch (err) {
-          showFormAlert(form, err.message || "Неверный email или пароль. Проверьте данные и попробуйте снова.");
-          passwordInput.select();
-        }
-        return;
-      }
-      const user = getUsers().find((u) => String(u.email || "").toLowerCase() === email);
-      let ok = false;
-      if (user && user.salt && user.passwordHash) {
-        const hash = await hashPassword(password, user.salt);
-        ok = hash === user.passwordHash;
-      }
-      if (!ok) {
-        showFormAlert(form, "Неверный email или пароль. Проверьте данные и попробуйте снова.");
-        passwordInput.select();
-        return;
-      }
-      setSession(user.id);
-      updateAuthUI();
-      closeModal(authModal);
-      form.reset();
-      toast(`С возвращением, ${user.name}!`);
+      const client = await window.zangetsCloud;
+      if (!client) throw new Error("offline");
+      const { error } = await client.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      await syncAccount();
+      if (serverUser) toast(`С возвращением, ${serverUser.name}!`);
+    } catch (error) {
+      showFormAlert(form, authError(error));
+      passwordInput.select();
     } finally {
       if (submitBtn) submitBtn.disabled = false;
     }
@@ -1334,11 +1183,10 @@
     const name = nameInput.value.trim();
     const email = emailInput.value.trim().toLowerCase();
     const password = passwordInput.value;
-    await detectApi();
     let valid = true;
 
-    if (name.length < 2) {
-      setFieldError(nameInput, "Введите имя (минимум 2 символа).");
+    if (name.length < 2 || name.length > 80) {
+      setFieldError(nameInput, "Укажите имя длиной от 2 до 80 символов.");
       valid = false;
     }
     if (!email) {
@@ -1347,15 +1195,12 @@
     } else if (!EMAIL_RE.test(email)) {
       setFieldError(emailInput, "Введите корректный email.");
       valid = false;
-    } else if (!apiMode && getUsers().some((u) => String(u.email || "").toLowerCase() === email)) {
-      setFieldError(emailInput, "Аккаунт с таким email уже существует. Попробуйте войти.");
-      valid = false;
     }
     if (!password) {
       setFieldError(passwordInput, "Придумайте пароль.");
       valid = false;
-    } else if (password.length < 6) {
-      setFieldError(passwordInput, "Пароль должен содержать минимум 6 символов.");
+    } else if (password.length < 10) {
+      setFieldError(passwordInput, "Пароль должен содержать минимум 10 символов.");
       valid = false;
     }
     if (!valid) return;
@@ -1366,50 +1211,30 @@
       submitBtn.textContent = "Создаём аккаунт…";
     }
     try {
-      if (apiMode) {
-        try {
-          const data = await apiRequest("/api/auth/register", { method: "POST", body: { name, email, password }, auth: false });
-          writeApiToken(data.token);
-          serverUser = data.user;
-          updateAuthUI();
-          closeModal(authModal);
-          form.reset();
-          toast(`Аккаунт создан. Добро пожаловать, ${data.user.name}!`);
-        } catch (err) {
-          if (err.status === 409) setFieldError(emailInput, err.message);
-          else showFormAlert(form, err.message || "Не удалось создать аккаунт. Попробуйте ещё раз.");
-        }
-        return;
-      }
-      const salt = randomHex(16);
-      const passwordHash = await hashPassword(password, salt);
-      const users = getUsers();
-      // Re-check in case of changes while hash was being computed.
-      if (users.some((u) => String(u.email || "").toLowerCase() === email)) {
-        setFieldError(emailInput, "Аккаунт с таким email уже существует. Попробуйте войти.");
-        return;
-      }
-      const user = {
-        id: `u_${Date.now().toString(36)}_${randomHex(4)}`,
-        name,
+      const client = await window.zangetsCloud;
+      if (!client) throw new Error("offline");
+      const { data, error } = await client.auth.signUp({
         email,
-        salt,
-        passwordHash,
-        createdAt: Date.now(),
-        plan: "free",
-        apiKey: null,
-        usage: { requests: 34, tokens: 68400, images: 3 },
-      };
-      users.push(user);
-      if (!saveUsers(users)) {
-        showFormAlert(form, "Не удалось сохранить аккаунт: хранилище браузера недоступно.");
+        password,
+        options: {
+          data: { display_name: name },
+          emailRedirectTo: "https://zangetsai.github.io/",
+        },
+      });
+      if (error) throw error;
+      form.reset();
+      if (data.session) {
+        await syncAccount();
         return;
       }
-      setSession(user.id);
-      updateAuthUI();
-      closeModal(authModal);
-      form.reset();
-      toast(`Аккаунт создан. Добро пожаловать, ${name}!`);
+      setAuthTab("login");
+      $("#login-email").value = email;
+      const notice = $("#auth-message");
+      notice.textContent = "Проверьте почту. Для завершения регистрации откройте ссылку из письма в этом браузере. Если вы уже зарегистрированы, войдите.";
+      notice.hidden = false;
+      $("#login-password").focus();
+    } catch (error) {
+      showFormAlert(form, authError(error));
     } finally {
       if (submitBtn) {
         submitBtn.disabled = false;
@@ -1419,21 +1244,16 @@
   }
 
   async function handleLogout() {
-    if (apiMode) {
-      try {
-        await apiRequest("/api/auth/logout", { method: "POST", body: {} });
-      } catch (err) {
-        /* clear the local session even if the server is unreachable */
-      }
-      writeApiToken("");
-      serverUser = null;
-    } else {
-      clearSession();
-    }
-    closeProfileMenu();
     closeAllModals();
-    updateAuthUI();
-    toast("Вы вышли из аккаунта.");
+    closeProfileMenu();
+    try {
+      const { error } = await cloud.auth.signOut({ scope: "local" });
+      if (error) throw error;
+      clearAccount();
+      toast("Вы вышли из аккаунта.");
+    } catch {
+      toast("Не удалось завершить сеанс. Проверьте соединение и повторите выход.", "error");
+    }
   }
 
   /* ========================================================================
@@ -1476,7 +1296,7 @@
     return `
       ${dashboardUserHeader(user)}
       <div class="plan-grid">${cards}</div>
-      <p class="dash-note">${apiMode ? "Тариф переключается сразу и сохраняется в вашем аккаунте. Оплата в демо-режиме не взимается." : "Демо-режим: смена тарифа происходит локально в браузере, оплата не взимается."}</p>
+      <p class="dash-note">Выбранный демотариф сохраняется в профиле. Оплата не взимается.</p>
     `;
   }
 
@@ -1506,59 +1326,69 @@
         `;
       })
       .join("");
-    const nextReset = new Date();
-    nextReset.setMonth(nextReset.getMonth() + 1, 1);
     return `
       ${dashboardUserHeader(user)}
       <div class="usage-list">${rows}</div>
       <div class="usage-reset">
         <span>Тариф ${escapeHtml(plan.name)}</span>
-        <span>Лимиты обновятся ${nextReset.toLocaleDateString("ru-RU", { day: "numeric", month: "long" })}</span>
+        <span>Демонстрационные лимиты. Учёт запросов пока не подключён.</span>
       </div>
     `;
   }
 
-  function renderApiView(user) {
-    let key = user.apiKey;
-    if (!key) {
-      key = generateApiKey();
-      if (!apiMode) updateUser(user.id, { apiKey: key });
+  function renderKeyPanel(panel, { id, key }) {
+    panel.dataset.current = id || "";
+    if (!id) {
+      panel.innerHTML = `
+        <p>Активного ключа нет. Полный ключ можно скопировать только при создании.</p>
+        <div class="api-actions">
+          <button type="button" class="btn btn-primary btn-sm" data-dashboard-action="create">Создать ключ</button>
+        </div>`;
+      return;
     }
-    const masked = `${key.slice(0, 8)}${"•".repeat(20)}`;
-    const shown = apiRevealed ? key : masked;
-    const snippetKey = apiRevealed ? key : "ВАШ_API_КЛЮЧ";
-    const apiNote = apiMode
-      ? "Никому не показывайте ключ. Он хранится на сервере ZangetsAi (Cloudflare D1)."
-      : "Никому не показывайте ключ. В демо-версии он хранится только в вашем браузере (localStorage).";
-    return `
-      ${dashboardUserHeader(user)}
-      <div class="field">
-        <label for="api-key-value">Ваш API-ключ</label>
+    // Only the issuance response contains the secret. Closing the panel discards it.
+    const issued = key ? `
+        <p>Сохраните ключ сейчас. После закрытия окна его нельзя будет посмотреть снова.</p>
         <div class="api-key-box">
-          <code class="api-key-value" id="api-key-value">${escapeHtml(shown)}</code>
-          <button type="button" class="icon-btn" data-dashboard-action="toggle-key" aria-label="${apiRevealed ? "Скрыть ключ" : "Показать ключ"}" title="${apiRevealed ? "Скрыть" : "Показать"}">${apiRevealed ? ICONS.eyeOff : ICONS.eye}</button>
+          <code class="api-key-value" id="api-key-value" style="white-space:normal;overflow-wrap:anywhere"></code>
           <button type="button" class="icon-btn" data-dashboard-action="copy-key" aria-label="Скопировать ключ" title="Скопировать">${ICONS.copy}</button>
-        </div>
-      </div>
+        </div>` : `<p>Ключ активен. Если вы его потеряли, создайте замену.</p>`;
+    panel.innerHTML = `
+      ${issued}
       <div class="api-actions">
-        <button type="button" class="btn btn-ghost btn-sm" data-dashboard-action="regen-key">${ICONS.refresh}<span>Перегенерировать ключ</span></button>
-        <button type="button" class="btn btn-primary btn-sm" data-dashboard-action="copy-key">${ICONS.copy}<span>Скопировать</span></button>
+        <button type="button" class="btn btn-ghost btn-sm" data-dashboard-action="rotate">${ICONS.refresh}<span>Заменить ключ</span></button>
+        <button type="button" class="btn btn-ghost btn-sm" data-dashboard-action="revoke">Отозвать ключ</button>
       </div>
-      <div class="api-snippet">
-        <div class="api-snippet-head"><span>JavaScript</span><span>ZangetsAi SDK</span></div>
-        <pre><code>import { ZangetsAI } from "@zangetsai/sdk";
+      <div class="api-warning">${ICONS.alert}<span>Храните ключ на сервере. Не добавляйте его в код сайта или в репозиторий.</span></div>`;
+    if (key) $("#api-key-value", panel).textContent = key;
+  }
 
-const ai = new ZangetsAI({
-  apiKey: "${escapeHtml(snippetKey)}"
-});
+  async function manageKey(panel, action) {
+    const user = getSessionUser();
+    if (!user || panel.hasAttribute("aria-busy")) return;
+    if (action === "rotate" && !window.confirm("Заменить ключ? Прежний ключ сразу перестанет действовать.")) return;
+    if (action === "revoke" && !window.confirm("Отозвать ключ? Приложения с этим ключом потеряют доступ.")) return;
 
-const reply = await ai.chat({
-  model: "gpt-6.3-astra",
-  message: "Привет, Zangets!"
-});</code></pre>
-      </div>
-      <div class="api-warning">${ICONS.alert}<span>${apiNote}</span></div>
-    `;
+    panel.setAttribute("aria-busy", "true");
+    const currentId = panel.dataset.current || null;
+    panel.textContent = action === "status" ? "Проверяем ключ…" : "Обновляем ключ…";
+    try {
+      const { data, error } = await cloud.rpc("my_api_key", { p_action: action, p_current: currentId });
+      if (error) throw error;
+      if (!panel.isConnected || user.id !== serverUser?.id) return;
+      renderKeyPanel(panel, data);
+      if (action === "revoke") toast("Ключ отозван.");
+      if (action === "rotate") toast("Прежний ключ отозван. Сохраните новый ключ.");
+    } catch (error) {
+      if (!panel.isConnected || user.id !== serverUser?.id) return;
+      const message = error?.message === "key_changed"
+        ? "Ключ уже изменён в другом окне. Проверьте его состояние."
+        : "Не удалось получить ответ сервера. Проверьте состояние ключа ещё раз.";
+      panel.innerHTML = `<p role="alert">${message}</p>
+        <div class="api-actions"><button type="button" class="btn btn-ghost btn-sm" data-dashboard-action="status">Проверить состояние</button></div>`;
+    } finally {
+      panel.removeAttribute("aria-busy");
+    }
   }
 
   function openDashboard(view = "subscriptions") {
@@ -1568,66 +1398,33 @@ const reply = await ai.chat({
       return;
     }
     if (!dashboardModal) return;
-    currentDashboardView = ["subscriptions", "limits", "api"].includes(view) ? view : "subscriptions";
-    apiRevealed = false;
+    if (!["subscriptions", "limits", "api"].includes(view)) view = "subscriptions";
     const titles = {
       subscriptions: ["Мои подписки", "Выберите тариф, который подходит вашим задачам."],
-      limits: ["Лимиты", "Следите за использованием ресурсов в текущем периоде."],
-      api: ["API", "Ключ для интеграции ZangetsAi с вашими приложениями."],
+      limits: ["Лимиты", "Ежемесячные лимиты выбранного демотарифа."],
+      api: ["API", "Управление ключом ZangetsAi. Доступ к моделям пока не подключён."],
     };
-    const [title, subtitle] = titles[currentDashboardView];
+    const [title, subtitle] = titles[view];
     const titleEl = $("#dashboard-title");
     const subtitleEl = $("#dashboard-subtitle");
     const bodyEl = $("#dashboard-body");
     if (titleEl) titleEl.textContent = title;
     if (subtitleEl) subtitleEl.textContent = subtitle;
-    if (bodyEl) {
-      const freshUser = normalizeUser(user);
-      if (currentDashboardView === "subscriptions") bodyEl.innerHTML = renderSubscriptionsView(freshUser);
-      else if (currentDashboardView === "limits") bodyEl.innerHTML = renderLimitsView(freshUser);
-      else bodyEl.innerHTML = renderApiView(freshUser);
+    if (view === "api") {
+      bodyEl.innerHTML = `${dashboardUserHeader(user)}<div id="key-panel"></div>`;
+      manageKey($("#key-panel"), "status");
+    } else {
+      bodyEl.innerHTML = view === "limits" ? renderLimitsView(user) : renderSubscriptionsView(user);
     }
     closeProfileMenu();
     showModal(dashboardModal, null, $("#profile-btn"));
   }
 
-  function refreshDashboard() {
-    const user = getSessionUser();
-    if (!user) {
-      closeModal(dashboardModal);
-      return;
-    }
-    const freshUser = normalizeUser(user);
-    const bodyEl = $("#dashboard-body");
-    if (!bodyEl) return;
-    if (currentDashboardView === "subscriptions") bodyEl.innerHTML = renderSubscriptionsView(freshUser);
-    else if (currentDashboardView === "limits") bodyEl.innerHTML = renderLimitsView(freshUser);
-    else bodyEl.innerHTML = renderApiView(freshUser);
-    updateAuthUI();
-  }
-
   async function copyText(text) {
     try {
-      if (navigator.clipboard && window.isSecureContext) {
-        await navigator.clipboard.writeText(text);
-        return true;
-      }
-    } catch (err) {
-      /* fall through to legacy copy */
-    }
-    try {
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      ta.setAttribute("readonly", "");
-      ta.style.position = "fixed";
-      ta.style.top = "-1000px";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.select();
-      const ok = document.execCommand("copy");
-      ta.remove();
-      return ok;
-    } catch (err) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
       return false;
     }
   }
@@ -1636,84 +1433,39 @@ const reply = await ai.chat({
     const actionEl = event.target.closest("[data-dashboard-action]");
     if (!actionEl) return;
     const action = actionEl.dataset.dashboardAction;
-    let user = getSessionUser();
+    const user = getSessionUser();
     if (!user) return;
-    user = normalizeUser(user);
 
     if (action === "set-plan") {
       const planKey = actionEl.dataset.plan;
       if (!PLANS[planKey] || planKey === user.plan) return;
-      if (apiMode) {
-        actionEl.disabled = true;
-        try {
-          const data = await apiRequest("/api/dashboard/plan", { method: "POST", body: { plan: planKey } });
-          serverUser = normalizeUser(data.user);
-          refreshDashboard();
-          const closeBtn = $("#dashboard-modal .modal-close");
-          if (closeBtn) closeBtn.focus({ preventScroll: true });
-          toast(`Тариф ${PLANS[planKey].name} подключён (демо).`);
-        } catch (err) {
-          actionEl.disabled = false;
-          if (err.status === 401) handleSessionExpired();
-          else toast(err.message || "Не удалось сменить тариф. Попробуйте ещё раз.", "error");
+      $$(".plan-grid button", dashboardModal).forEach((button) => { button.disabled = true; });
+      try {
+        const { data, error } = await cloud.from("profiles").update({ demo_plan: planKey })
+          .eq("user_id", user.id).select("demo_plan").single();
+        if (error) throw error;
+        if (user.id !== serverUser?.id) return;
+        serverUser.plan = data.demo_plan;
+        toast(`Демотариф ${PLANS[planKey].name} сохранён.`);
+      } catch {
+        if (user.id === serverUser?.id) toast("Не удалось сохранить тариф. Попробуйте ещё раз.", "error");
+      } finally {
+        if (user.id === serverUser?.id && $(".plan-grid", dashboardModal)) {
+          $("#dashboard-body").innerHTML = renderSubscriptionsView(serverUser);
+          $("#dashboard-modal .modal-close").focus({ preventScroll: true });
         }
-        return;
       }
-      const limits = PLANS[planKey].limits;
-      const usage = {
-        requests: Math.round(limits.requests * (0.14 + Math.random() * 0.16)),
-        tokens: Math.round(limits.tokens * (0.1 + Math.random() * 0.18)),
-        images: Math.round(limits.images * (0.12 + Math.random() * 0.14)),
-      };
-      updateUser(user.id, { plan: planKey, usage });
-      refreshDashboard();
-      const closeBtn = $("#dashboard-modal .modal-close");
-      if (closeBtn) closeBtn.focus({ preventScroll: true });
-      toast(`Тариф ${PLANS[planKey].name} активирован (демо).`);
-    } else if (action === "toggle-key") {
-      apiRevealed = !apiRevealed;
-      refreshDashboard();
-      const toggleBtn = $('#dashboard-body [data-dashboard-action="toggle-key"]');
-      if (toggleBtn) toggleBtn.focus({ preventScroll: true });
-    } else if (action === "copy-key") {
-      let key = user.apiKey;
-      if (!key && !apiMode) {
-        key = generateApiKey();
-        updateUser(user.id, { apiKey: key });
-      }
-      if (!key) {
-        toast("Ключ ещё не создан. Перегенерируйте его и попробуйте снова.", "error");
-        return;
-      }
-      copyText(key).then((ok) => {
-        if (ok) toast("API-ключ скопирован в буфер обмена.");
-        else toast("Не удалось скопировать ключ. Выделите его вручную.", "error");
-      });
-    } else if (action === "regen-key") {
-      if (apiMode) {
-        actionEl.disabled = true;
-        try {
-          const data = await apiRequest("/api/dashboard/api-key", { method: "POST", body: {} });
-          serverUser = normalizeUser(data.user);
-          apiRevealed = true;
-          refreshDashboard();
-          const regenBtn = $('#dashboard-body [data-dashboard-action="regen-key"]');
-          if (regenBtn) regenBtn.focus({ preventScroll: true });
-          toast("Новый API-ключ создан. Старый ключ больше не действует.");
-        } catch (err) {
-          actionEl.disabled = false;
-          if (err.status === 401) handleSessionExpired();
-          else toast(err.message || "Не удалось создать ключ. Попробуйте ещё раз.", "error");
-        }
-        return;
-      }
-      const newKey = generateApiKey();
-      updateUser(user.id, { apiKey: newKey });
-      apiRevealed = true;
-      refreshDashboard();
-      const regenBtn = $('#dashboard-body [data-dashboard-action="regen-key"]');
-      if (regenBtn) regenBtn.focus({ preventScroll: true });
-      toast("Новый API-ключ создан. Старый ключ больше не действует.");
+      return;
+    }
+    const panel = actionEl.closest("#key-panel");
+    if (!panel) return;
+    if (action === "copy-key") {
+      const value = $("#api-key-value", panel)?.textContent;
+      if (!value) return;
+      if (await copyText(value)) toast("API-ключ скопирован.");
+      else toast("Скопируйте ключ вручную.", "error");
+    } else if (["status", "create", "rotate", "revoke"].includes(action)) {
+      await manageKey(panel, action);
     }
   }
 
@@ -1845,7 +1597,7 @@ const reply = await ai.chat({
             <div class="form-alert" id="register-alert" role="alert" hidden></div>
             <div class="field">
               <label for="register-name">Имя</label>
-              <input type="text" id="register-name" name="name" autocomplete="name" placeholder="Как к вам обращаться" required>
+              <input type="text" id="register-name" name="name" maxlength="80" autocomplete="name" placeholder="Как к вам обращаться" required>
               <div class="field-error" role="alert"></div>
             </div>
             <div class="field">
@@ -1856,14 +1608,15 @@ const reply = await ai.chat({
             <div class="field">
               <label for="register-password">Пароль</label>
               <div class="password-wrap">
-                <input type="password" id="register-password" name="password" autocomplete="new-password" placeholder="Минимум 6 символов" required>
+                <input type="password" id="register-password" name="password" autocomplete="new-password" placeholder="Минимум 10 символов" required>
                 <button type="button" class="password-toggle" data-password-toggle="register-password" aria-label="Показать пароль">${ICONS.eye}</button>
               </div>
               <div class="field-error" role="alert"></div>
             </div>
             <button type="submit" class="btn btn-primary btn-block">Создать аккаунт</button>
           </form>
-          <p class="auth-note">Демо-режим: аккаунт и данные хранятся только в этом браузере (localStorage) и не отправляются на сервер.</p>
+          <p class="auth-note" id="auth-message" role="status" hidden></p>
+          <p class="auth-note" id="auth-info">Вход через Supabase с подтверждением email. Если вы пользовались локальной демоверсией, зарегистрируйтесь заново.</p>
         </div>
       </div>
 
@@ -1977,7 +1730,7 @@ const reply = await ai.chat({
     });
 
     updateAuthUI();
-    initApiMode();
+    initCloud();
   }
 
   /* ========================================================================
@@ -2087,40 +1840,28 @@ const reply = await ai.chat({
       submitting = true;
       if (submitBtn) {
         submitBtn.disabled = true;
-        submitBtn.textContent = "Отправляем…";
+        submitBtn.textContent = "Сохраняем…";
       }
       try {
-        await detectApi();
-        if (apiMode) {
-          await apiRequest("/api/contact", {
-            method: "POST",
-            body: { name, email, topic, message },
-            auth: false,
-          });
-        } else {
-          // Demo mode: keep the local copy for preview builds.
-          await new Promise((resolve) => window.setTimeout(resolve, 550));
-          const messages = readStorage(MESSAGES_KEY, []);
-          const list = Array.isArray(messages) ? messages : [];
-          list.push({ id: `m_${Date.now().toString(36)}`, name, email, topic, message, createdAt: Date.now() });
-          writeStorage(MESSAGES_KEY, list.slice(-30));
-        }
+        // The separate demo contact form stays local.
+        const messages = JSON.parse(localStorage.getItem(MESSAGES_KEY) || "[]");
+        const list = Array.isArray(messages) ? messages : [];
+        list.push({ id: `m_${Date.now().toString(36)}`, name, email, topic, message, createdAt: Date.now() });
+        localStorage.setItem(MESSAGES_KEY, JSON.stringify(list.slice(-30)));
         form.reset();
         if (success) {
           const nameEl = $("#contact-success-text");
-          if (nameEl) nameEl.textContent = apiMode
-            ? `Спасибо, ${name}! Сообщение отправлено на сервер ZangetsAi. Мы ответим на ${email} в течение рабочего дня.`
-            : `Спасибо, ${name}! Сообщение отправлено (демо). Мы ответим на ${email} в течение рабочего дня.`;
+          if (nameEl) nameEl.textContent = "Демо-форма. Сообщение сохранено только в браузере.";
           success.hidden = false;
         }
-        toast("Сообщение отправлено. Спасибо за обратную связь!");
-      } catch (err) {
-        toast(err.message || "Не удалось отправить сообщение. Попробуйте ещё раз.", "error");
+        toast("Черновик сохранён на устройстве.");
+      } catch {
+        toast("Не удалось сохранить черновик в браузере.", "error");
       } finally {
         submitting = false;
         if (submitBtn) {
           submitBtn.disabled = false;
-          submitBtn.textContent = "Отправить сообщение";
+          submitBtn.textContent = "Сохранить черновик";
         }
       }
     });
@@ -2252,6 +1993,7 @@ const reply = await ai.chat({
       startTransition(new URL(link.href, window.location.href).href);
     });
 
+    window.addEventListener("pagehide", closeAllModals);
     window.addEventListener("pageshow", (event) => {
       if (!event.persisted) return;
       // Returned from bfcache: drop any leftover overlay and reset lock state.
@@ -2259,7 +2001,12 @@ const reply = await ai.chat({
       html.classList.remove("is-navigating", "is-arriving");
       transitioning = false;
       unlockPage();
-      updateAuthUI();
+      if (cloud) {
+        clearAccount();
+        cloud.auth.getSession().then(({ data }) => {
+          if (data.session) syncAccount();
+        });
+      }
     });
   }
 
