@@ -834,6 +834,16 @@
     },
   };
 
+  window.zangetsContent?.ready?.then((fields) => {
+    if (!fields) return;
+    for (const [key, plan] of Object.entries(PLANS)) {
+      for (const prop of ["price", "period", "desc"]) {
+        const text = fields[`${key}_${prop}`];
+        if (typeof text === "string" && text.trim()) plan[prop] = text;
+      }
+    }
+  });
+
   function normalizeUser(user) {
     const plan = PLANS[user.plan] ? user.plan : "free";
     const usage = user.usage && typeof user.usage === "object" ? user.usage : {};
