@@ -1,0 +1,30 @@
+{
+  "name": "ZanCode",
+  "short_name": "ZanCode",
+  "description": "Нативный ИИ-агент · C++ · Flutter · Web",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#051110",
+  "theme_color": "#051110",
+  "scope": "/",
+  "lang": "ru",
+  "categories": ["productivity", "developer-tools", "utilities"],
+  "icons": [
+    { "src": "img/logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" },
+    { "src": "img/logo-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "img/logo-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "img/logo-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "screenshots": [],
+  "shortcuts": [
+    { "name": "Новый чат", "short_name": "Чат", "description": "Начать новый диалог", "url": "/index.html#new-chat", "icons": [{ "src": "img/logo.svg", "sizes": "96x96" }] },
+    { "name": "Настройки", "short_name": "Настройки", "description": "Провайдеры, MCP, плагины", "url": "/index.html#settings", "icons": [{ "src": "img/logo.svg", "sizes": "96x96" }] }
+  ],
+  "prefer_related_applications": false,
+  "related_applications": [],
+  "protocol_handlers": [
+    { "protocol": "web+zancode", "url": "/index.html?uri=%s" }
+  ],
+  "edge_side_panel": { "preferred_width": 400 }
+}
