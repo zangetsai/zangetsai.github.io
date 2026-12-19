@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Вопросы — ZangetsAi</title>
+  <meta name="description" content="Ответы на частые вопросы о ZangetsAi: регистрация, тарифы, лимиты, API-ключи, безопасность и генерация контента.">
+  <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>html{background:#050b0a}</style>
+  <script>
+    try { if (sessionStorage.getItem("zangetsai:transition")) document.documentElement.classList.add("is-arriving"); } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+  <div id="app-shell">
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="index.html" data-transition aria-label="ZangetsAi — на главную">
+          <span class="brand-mark"><img src="assets/img/logo.svg" alt="" width="42" height="42"></span>
+          <span class="brand-name">Zangets<span>Ai</span></span>
+        </a>
+        <nav class="main-nav" id="main-nav" aria-label="Основная навигация">
+          <a href="index.html" data-transition data-nav="home">Главная</a>
+          <a href="about.html" data-transition data-nav="about">О нас</a>
+          <a href="download.html" data-transition data-nav="download">Скачать</a>
+          <a href="contacts.html" data-transition data-nav="contacts">Контакты</a>
+          <a href="faq.html" data-transition data-nav="faq">Вопросы</a>
+        </nav>
+        <div class="header-actions">
+          <div class="profile-wrap">
+            <button type="button" class="profile-btn" id="profile-btn" aria-haspopup="true" aria-expanded="false" aria-controls="profile-menu" aria-label="Профиль — войти или зарегистрироваться">
+              <span class="user-avatar" id="profile-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
+              <span class="profile-label" id="profile-label">Профиль</span>
+              <svg class="profile-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="profile-menu" id="profile-menu" hidden></div>
+          </div>
+          <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="main-nav" aria-label="Открыть меню">
+            <svg class="icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="page-hero">
+        <div class="container">
+          <span class="kicker">Вопросы и ответы</span>
+          <h1>Частые <span class="grad-text">вопросы</span></h1>
+          <p>Собрали всё, что важно знать о ZangetsAi: от регистрации и тарифов до API-ключей и безопасности данных. Найдите ответ с помощью поиска или выберите тему.</p>
+        </div>
+      </section>
+
+      <section class="section section--tight">
+        <div class="container" style="max-width: 960px;">
+          <div class="faq-toolbar">
+            <div class="faq-search">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <label class="sr-only" for="faq-search">Поиск по вопросам</label>
+              <input type="search" id="faq-search" placeholder="Поиск по вопросам…" autocomplete="off">
+            </div>
+            <div class="faq-cats" role="group" aria-label="Категории вопросов">
+              <button type="button" class="faq-cat is-active" data-category="all" aria-pressed="true">Все</button>
+              <button type="button" class="faq-cat" data-category="account" aria-pressed="false">Аккаунт</button>
+              <button type="button" class="faq-cat" data-category="api" aria-pressed="false">API</button>
+              <button type="button" class="faq-cat" data-category="billing" aria-pressed="false">Оплата</button>
+              <button type="button" class="faq-cat" data-category="security" aria-pressed="false">Безопасность</button>
+            </div>
+          </div>
+
+          <div class="faq-list" id="faq-list">
+            <article class="faq-item is-open" data-category="account">
+              <h3 style="margin:0">
+                <button type="button" class="faq-q" aria-expanded="true" aria-controls="faq-panel-1">
+                  <span>Как зарегистрироваться и начать пользоваться ZangetsAi?</span>
+                  <span class="faq-icon" aria-hidden="true"></span>
+                </button>
+              </h3>
+              <div class="faq-panel" id="faq-panel-1" aria-hidden="false">
+                <div class="faq-panel-inner">
+                  <div class="faq-a">Нажмите «Создать аккаунт», укажите имя, email и пароль. Откройте ссылку из письма в том же браузере. После подтверждения почты можно войти на любом устройстве. Если раньше вы пользовались локальной демоверсией, зарегистрируйтесь заново.</div>
+                </div>
+              </div>
+            </article>
+
+            <article class="faq-item" data-category="account">
+              <h3 style="margin:0">
+                <button type="button" class="faq-q" aria-expanded="false" aria-controls="faq-panel-2">
+                  <span>Где хранятся мои данные при регистрации?</span>
+                  <span class="faq-icon" aria-hidden="true"></span>
+                </button>
+              </h3>
+              <div class="faq-panel" id="faq-panel-2" aria-hidden="true">
+                <div class="faq-panel-inner">
+                  <div class="faq-a">Регистрацию и вход обрабатывает Supabase Auth. Имя и выбранный демотариф сохраняются в закрытом профиле в облаке. Браузер хранит сеанс входа. В базе сохраняется только хеш API-ключа.</div>
+                </div>
+              </div>
+            </article>
+
+            <article class="faq-item" data-category="account">
+              <h3 style="margin:0">
+                <button type="button" class="faq-q" aria-expanded="false" aria-controls="faq-panel-3">
+                  <span>Я забыл пароль от аккаунта. Что делать?</span>
+                  <span class="faq-icon" aria-hidden="true"></span>
+                </button>
+              </h3>
+              <div class="faq-panel" id="faq-panel-3" aria-hidden="true">
+                <div class="faq-panel-inner">
+                  <div class="faq-a">Самостоятельное восстановление пароля пока недоступно. Очистка данных браузера завершит сеанс на устройстве, но сохранит облачный аккаунт. Не сообщайте никому пароль или коды из писем.</div>
+                </div>
+              </div>
+            </article>
+
+            <article class="faq-item" data-category="api">
+              <h3 style="margin:0">
+                <button type="button" class="faq-q" aria-expanded="false" aria-controls="faq-panel-4">
+                  <span>Как получить API-ключ?</span>
+                  <span class="faq-icon" aria-hidden="true"></span>
+                </button>
+              </h3>
+              <div class="faq-panel" id="faq-panel-4" aria-hidden="true">
+                <div class="faq-panel-inner">
+                  <div class="faq-a">После подтверждения почты откройте «Профиль» → <strong>API</strong> и нажмите «Создать ключ». Сохраните его до закрытия окна. Позже можно заменить или отозвать ключ. При замене прежний ключ сразу перестаёт действовать. Подключение моделей пока недоступно.</div>
+                </div>
+              </div>
+            </article>
+
+            <article class="faq-item" data-category="api">
+              <h3 style="margin:0">
+                <button type="button" class="faq-q" aria-expanded="false" aria-controls="faq-panel-5">
+                  <span>Какие модели доступны через ZangetsAi?</span>
+                  <span class="faq-icon" aria-hidden="true"></span>
+                </button>
+              </h3>
+              <div class="faq-panel" id="faq-panel-5" aria-hidden="true">
+                <div class="faq-panel-inner">
+                  <div class="faq-a">Модели и тарифы показаны для демонстрации. В кабинете можно управлять API-ключом, но отправка запросов к моделям пока недоступна.</div>
+                </div>
+              </div>
+            </article>
+
+            <article class="faq-item" data-category="api">
+              <h3 style="margin:0">
+                <button type="button" class="faq-q" aria-expanded="false" aria-controls="faq-panel-6">
+                  <span>Что такое контекст 1 млн токенов и зачем он нужен?</span>
+                  <span class="faq-icon" aria-hidden="true"></span>
+                </button>
+              </h3>
+              <div class="faq-panel" id="faq-panel-6" aria-hidden="true">
+                <div class="faq-panel-inner">
+                  <div class="faq-a">Это объём текста, который модель может учитывать за один запрос. Одного миллиона токенов хватает примерно на 700–800 тысяч слов — например, чтобы проанализировать большую кодовую базу, набор документов или длинную переписку без потери контекста.</div>
+                </div>
+              </div>
+            </article>
+
+            <article class="faq-item" data-category="billing">
+              <h3 style="margin:0">
+                <button type="button" class="faq-q" aria-expanded="false" aria-controls="faq-panel-7">
+                  <span>Сколько стоят тарифы и чем они отличаются?</span>
+                  <span class="faq-icon" aria-hidden="true"></span>
+                </button>
+              </h3>
+              <div class="faq-panel" id="faq-panel-7" aria-hidden="true">
+                <div class="faq-panel-inner">
+                  <div class="faq-a">Free — бесплатно: 200 запросов, 500 000 токенов и 20 изображений в месяц. Pro — 990 ₽ в месяц: 10 000 запросов, 20 млн токенов, 1 000 изображений и все модели. Ultra — 2 490 ₽ в месяц: 100 000 запросов, 200 млн токенов, 10 000 изображений, выделенные мощности и персональный менеджер.</div>
+                </div>
+              </div>
+            </article>
+
+            <article class="faq-item" data-category="billing">
+              <h3 style="margin:0">
+                <button type="button" class="faq-q" aria-expanded="false" aria-controls="faq-panel-8">
+                  <span>Как изменить тариф и когда обновляются лимиты?</span>
+                  <span class="faq-icon" aria-hidden="true"></span>
+                </button>
+              </h3>
+              <div class="faq-panel" id="faq-panel-8" aria-hidden="true">
+                <div class="faq-panel-inner">
+                  <div class="faq-a">Тариф меняется в разделе «Мои подписки» в меню профиля. В демо-версии переключение происходит мгновенно и бесплатно, а использование ресурсов отображается в разделе «Лимиты». В реальном сервисе лимиты обновляются первого числа каждого месяца.</div>
+                </div>
+              </div>
+            </article>
+
+            <article class="faq-item" data-category="security">
+              <h3 style="margin:0">
+                <button type="button" class="faq-q" aria-expanded="false" aria-controls="faq-panel-9">
+                  <span>Используются ли мои запросы для обучения моделей?</span>
+                  <span class="faq-icon" aria-hidden="true"></span>
+                </button>
+              </h3>
+              <div class="faq-panel" id="faq-panel-9" aria-hidden="true">
+                <div class="faq-panel-inner">
+                  <div class="faq-a">Нет. Политика ZangetsAi предполагает, что содержимое запросов и ответов не используется для обучения моделей без вашего явного согласия. Вы можете выбрать регион обработки и настроить срок хранения логов в панели управления.</div>
+                </div>
+              </div>
+            </article>
+
+            <article class="faq-item" data-category="security">
+              <h3 style="margin:0">
+                <button type="button" class="faq-q" aria-expanded="false" aria-controls="faq-panel-10">
+                  <span>Как безопасно хранить API-ключ?</span>
+                  <span class="faq-icon" aria-hidden="true"></span>
+                </button>
+              </h3>
+              <div class="faq-panel" id="faq-panel-10" aria-hidden="true">
+                <div class="faq-panel-inner">
+                  <div class="faq-a">Храните ключ в секретах сервера. Не публикуйте его в репозиториях и клиентском коде. Если ключ мог утечь, сразу замените или отзовите его в разделе «API». В кабинете может быть один активный ключ.</div>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <div class="faq-empty" id="faq-empty" hidden>
+            <strong>Ничего не нашлось</strong>
+            Попробуйте изменить запрос или выбрать другую категорию. Не нашли ответ? Напишите нам на странице «Контакты».
+          </div>
+
+          <div class="faq-help" data-reveal>
+            <div>
+              <strong>Не нашли ответ на свой вопрос?</strong>
+              <span>Команда поддержки ZangetsAi поможет разобраться с аккаунтом, тарифом или интеграцией.</span>
+            </div>
+            <a class="btn btn-primary" href="contacts.html" data-transition>Связаться с поддержкой</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <a class="brand" href="index.html" data-transition aria-label="ZangetsAi — на главную">
+              <span class="brand-mark"><img src="assets/img/logo.svg" alt="" width="42" height="42"></span>
+              <span class="brand-name">Zangets<span>Ai</span></span>
+            </a>
+            <p>Единая платформа для доступа к передовым ИИ-моделям, агентам и генерации контента. Создавайте больше — тратьте меньше времени на инфраструктуру.</p>
+          </div>
+          <div class="footer-col">
+            <h3>Навигация</h3>
+            <ul>
+              <li><a href="index.html" data-transition>Главная</a></li>
+              <li><a href="about.html" data-transition>О нас</a></li>
+              <li><a href="contacts.html" data-transition>Контакты</a></li>
+              <li><a href="faq.html" data-transition>Вопросы</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <h3>Пользователю</h3>
+            <ul>
+              <li><button type="button" data-open-auth="register">Регистрация</button></li>
+              <li><button type="button" data-open-auth="login">Вход в аккаунт</button></li>
+              <li><button type="button" data-open-auth="login">Личный кабинет</button></li>
+            </ul>
+          </div>
+          <div class="footer-col footer-col--contacts">
+            <h3>Контакты</h3>
+            <address>
+              <a href="mailto:support@zangetsai.ru">support@zangetsai.ru</a>
+              <span>Telegram: @zangetsai_support</span>
+              <span>Москва, Пресненская наб., 12</span>
+            </address>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>© <span data-year>2026</span> ZangetsAi. Все права защищены.</span>
+          <span>Сделано с заботой об <span>интеллекте</span>.</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="assets/js/config.js?v=admin1" defer></script>
+  <script src="assets/js/content.js" data-page="faq" defer></script>
+  <script src="assets/js/app.js?v=editor1" defer></script>
+</body>
+</html>

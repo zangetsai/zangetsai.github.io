@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>О нас — ZangetsAi</title>
+  <meta name="description" content="ZangetsAi — команда инженеров и исследователей, которая делает передовой искусственный интеллект простым и доступным для каждого продукта.">
+  <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>html{background:#050b0a}</style>
+  <script>
+    try { if (sessionStorage.getItem("zangetsai:transition")) document.documentElement.classList.add("is-arriving"); } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+  <div id="app-shell">
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="index.html" data-transition aria-label="ZangetsAi — на главную">
+          <span class="brand-mark"><img src="assets/img/logo.svg" alt="" width="42" height="42"></span>
+          <span class="brand-name">Zangets<span>Ai</span></span>
+        </a>
+        <nav class="main-nav" id="main-nav" aria-label="Основная навигация">
+          <a href="index.html" data-transition data-nav="home">Главная</a>
+          <a href="about.html" data-transition data-nav="about">О нас</a>
+          <a href="download.html" data-transition data-nav="download">Скачать</a>
+          <a href="contacts.html" data-transition data-nav="contacts">Контакты</a>
+          <a href="faq.html" data-transition data-nav="faq">Вопросы</a>
+        </nav>
+        <div class="header-actions">
+          <div class="profile-wrap">
+            <button type="button" class="profile-btn" id="profile-btn" aria-haspopup="true" aria-expanded="false" aria-controls="profile-menu" aria-label="Профиль — войти или зарегистрироваться">
+              <span class="user-avatar" id="profile-avatar" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
+              <span class="profile-label" id="profile-label">Профиль</span>
+              <svg class="profile-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="profile-menu" id="profile-menu" hidden></div>
+          </div>
+          <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="main-nav" aria-label="Открыть меню">
+            <svg class="icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+            <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="page-hero">
+        <div class="container">
+          <span class="kicker">О ZangetsAi</span>
+          <h1>Мы создаём интеллект, который <span class="grad-text">работает на вас</span></h1>
+          <p>ZangetsAi — команда инженеров, исследователей и дизайнеров, объединённых одной целью: сделать передовые ИИ-технологии простыми, быстрыми и доступными для каждого продукта.</p>
+        </div>
+      </section>
+
+      <section class="section section--tight">
+        <div class="container">
+          <div class="stats-grid">
+            <div class="stat-card" data-reveal><strong>2023</strong><span>год основания</span></div>
+            <div class="stat-card" data-reveal style="--reveal-delay: 70ms"><strong>24+</strong><span>моделей в каталоге</span></div>
+            <div class="stat-card" data-reveal style="--reveal-delay: 140ms"><strong>14</strong><span>стран используют API</span></div>
+            <div class="stat-card" data-reveal style="--reveal-delay: 210ms"><strong>99,98%</strong><span>время работы сервиса</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container split">
+          <div class="about-visual" data-reveal aria-hidden="true">
+            <img src="assets/img/logo.svg" alt="" width="260" height="260">
+          </div>
+          <div class="about-copy" data-reveal>
+            <span class="kicker">Наша миссия</span>
+            <h2>Убрать сложность между идеей и готовым ИИ-продуктом</h2>
+            <p>Мы начинали как небольшая исследовательская группа, которая устала от бесконечной интеграции разных API, ключей и форматов ответа. Так появилась идея ZangetsAi — единого слоя, который берёт на себя рутину и оставляет командам время на главное: продукт и пользователей.</p>
+            <p>Сегодня ZangetsAi помогает разработчикам, студиям и корпорациям запускать чат-ботов, агентов, ассистентов и генеративный контент быстрее и дешевле.</p>
+            <ul class="check-list">
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg>Единый API и предсказуемая стоимость запросов</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg>Прозрачные лимиты и понятная аналитика использования</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg>Данные клиентов защищены и не используются для обучения</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m20 6-11 11-5-5"/></svg>Поддержка на русском языке и быстрые ответы инженеров</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section--tight">
+        <div class="container">
+          <div class="section-head section-head--center" data-reveal>
+            <span class="kicker">Ценности</span>
+            <h2 class="section-title">Принципы, по которым мы работаем</h2>
+          </div>
+          <div class="value-grid">
+            <article class="card value-card" data-reveal>
+              <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></div>
+              <h3>Прозрачность</h3>
+              <p>Каждый запрос и каждая единица лимитов видны в личном кабинете. Мы пишем прямо, что входит в тариф.</p>
+            </article>
+            <article class="card value-card" data-reveal style="--reveal-delay: 70ms">
+              <div class="feature-icon feature-icon--gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 10-13h-7l0-7Z"/></svg></div>
+              <h3>Скорость</h3>
+              <p>Низкая задержка, умная маршрутизация и быстрые релизы. Мы оптимизируем путь каждого токена до пользователя.</p>
+            </article>
+            <article class="card value-card" data-reveal style="--reveal-delay: 140ms">
+              <div class="feature-icon feature-icon--blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.4 8 8 9 4.6-1 8-4 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg></div>
+              <h3>Безопасность</h3>
+              <p>Шифрование при передаче и хранении, изолированные окружения и строгие внутренние политики доступа.</p>
+            </article>
+            <article class="card value-card" data-reveal style="--reveal-delay: 210ms">
+              <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+              <h3>Человек в центре</h3>
+              <p>Технологии должны помогать людям, а не усложнять им жизнь. Мы оцениваем каждую функцию её пользой.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="container">
+          <div class="section-head section-head--center" data-reveal>
+            <span class="kicker">История</span>
+            <h2 class="section-title">Как мы росли</h2>
+          </div>
+          <div class="timeline">
+            <div class="timeline-item" data-reveal>
+              <div class="timeline-dot"></div>
+              <div class="card timeline-card">
+                <div class="timeline-year">2023</div>
+                <h3>Идея и прототип</h3>
+                <p>Небольшая команда исследователей собрала первый экспериментальный роутер для нескольких языковых моделей.</p>
+              </div>
+            </div>
+            <div class="timeline-item" data-reveal style="--reveal-delay: 80ms">
+              <div class="timeline-dot"></div>
+              <div class="card timeline-card">
+                <div class="timeline-year">2024</div>
+                <h3>Запуск публичного API</h3>
+                <p>Открыли доступ к единому API, подключили первые модели и запустили личный кабинет с прозрачными лимитами.</p>
+              </div>
+            </div>
+            <div class="timeline-item" data-reveal style="--reveal-delay: 160ms">
+              <div class="timeline-dot"></div>
+              <div class="card timeline-card">
+                <div class="timeline-year">2025</div>
+                <h3>Агенты Zangets</h3>
+                <p>Добавили инструменты для создания автономных агентов, работу с изображениями и потоковые ответы.</p>
+              </div>
+            </div>
+            <div class="timeline-item" data-reveal style="--reveal-delay: 240ms">
+              <div class="timeline-dot"></div>
+              <div class="card timeline-card">
+                <div class="timeline-year">2026</div>
+                <h3>Платформа нового поколения</h3>
+                <p>Контекст до 1 млн токенов, GPT-6.3 Astra, обновлённый кабинет и тарифы для команд любого размера.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section--tight">
+        <div class="container">
+          <div class="section-head section-head--center" data-reveal>
+            <span class="kicker">Команда</span>
+            <h2 class="section-title">Люди, которые делают ZangetsAi</h2>
+          </div>
+          <div class="team-grid">
+            <article class="card team-card" data-reveal>
+              <div class="team-avatar" aria-hidden="true">КБ</div>
+              <h3>Кир Белоглазов</h3>
+              <div class="team-role">Основатель, CEO</div>
+              <p>Более 10 лет в разработке ML-продуктов. Отвечает за стратегию и развитие платформы.</p>
+            </article>
+            <article class="card team-card" data-reveal style="--reveal-delay: 80ms">
+              <div class="team-avatar" aria-hidden="true">ВС</div>
+              <h3>Валерия Сидорова</h3>
+              <div class="team-role">Технический директор</div>
+              <p>Архитектор распределённых систем и инфраструктуры вывода моделей с низкой задержкой.</p>
+            </article>
+            <article class="card team-card" data-reveal style="--reveal-delay: 160ms">
+              <div class="team-avatar" aria-hidden="true">ВМ</div>
+              <h3>Валерий Миков</h3>
+              <div class="team-role">Руководитель исследований</div>
+              <p>Исследует агентные системы, оценку качества моделей и мультимодальные пайплайны.</p>
+            </article>
+            <article class="card team-card" data-reveal style="--reveal-delay: 240ms">
+              <div class="team-avatar" aria-hidden="true">АК</div>
+              <h3>Анна Кирилловна</h3>
+              <div class="team-role">Помощник руководителя</div>
+              <p>Помогает с планированием, коммуникациями и организацией работы команды.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section section--tight">
+        <div class="container">
+          <div class="cta-band" data-reveal>
+            <div>
+              <h2>Хотите поработать с нами или стать партнёром?</h2>
+              <p>Расскажите о задаче — подберём подходящие модели и поможем с интеграцией.</p>
+            </div>
+            <div class="cta-actions">
+              <a class="btn btn-primary" href="contacts.html" data-transition>Связаться с нами</a>
+              <button type="button" class="btn btn-ghost" data-open-auth="register">Создать аккаунт</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <a class="brand" href="index.html" data-transition aria-label="ZangetsAi — на главную">
+              <span class="brand-mark"><img src="assets/img/logo.svg" alt="" width="42" height="42"></span>
+              <span class="brand-name">Zangets<span>Ai</span></span>
+            </a>
+            <p>Единая платформа для доступа к передовым ИИ-моделям, агентам и генерации контента. Создавайте больше — тратьте меньше времени на инфраструктуру.</p>
+          </div>
+          <div class="footer-col">
+            <h3>Навигация</h3>
+            <ul>
+              <li><a href="index.html" data-transition>Главная</a></li>
+              <li><a href="about.html" data-transition>О нас</a></li>
+              <li><a href="contacts.html" data-transition>Контакты</a></li>
+              <li><a href="faq.html" data-transition>Вопросы</a></li>
+            </ul>
+          </div>
+          <div class="footer-col">
+            <h3>Пользователю</h3>
+            <ul>
+              <li><button type="button" data-open-auth="register">Регистрация</button></li>
+              <li><button type="button" data-open-auth="login">Вход в аккаунт</button></li>
+              <li><button type="button" data-open-auth="login">Личный кабинет</button></li>
+            </ul>
+          </div>
+          <div class="footer-col footer-col--contacts">
+            <h3>Контакты</h3>
+            <address>
+              <a href="mailto:support@zangetsai.ru">support@zangetsai.ru</a>
+              <span>Telegram: @zangetsai_support</span>
+              <span>Москва, Пресненская наб., 12</span>
+            </address>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <span>© <span data-year>2026</span> ZangetsAi. Все права защищены.</span>
+          <span>Сделано с заботой об <span>интеллекте</span>.</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="assets/js/config.js?v=admin1" defer></script>
+  <script src="assets/js/content.js" data-page="about" defer></script>
+  <script src="assets/js/app.js?v=editor1" defer></script>
+</body>
+</html>

@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://cgdbyjvshufbjjesrgph.supabase.co; img-src 'self' data:; frame-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Управление сайтом — ZangetsAi</title>
+  <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="assets/css/admin.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Manrope:wght@400;500;600;700;800&display=swap">
+  <script src="assets/js/config.js?v=admin1" data-admin defer></script>
+  <script src="assets/js/content.js" defer></script>
+  <script src="assets/js/admin.js?v=key1" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/" aria-label="ZangetsAi — на главную">
+        <span class="brand-mark"><img src="assets/img/logo.svg" alt="" width="42" height="42"></span>
+        <span class="brand-name">Zangets<span>Ai</span></span>
+      </a>
+      <a class="btn btn-ghost btn-sm" id="home" href="/">На сайт</a>
+      <a class="btn btn-ghost btn-sm" href="/download.html">Скачать</a>
+      <button class="btn btn-ghost btn-sm" id="logout" type="button" hidden>Выйти</button>
+    </div>
+  </header>
+  <main class="container">
+    <section class="gate" id="gate" aria-labelledby="gate-title">
+      <div class="gate-card">
+        <div class="lock" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/>
+          </svg>
+        </div>
+        <span class="kicker">Управление сайтом</span>
+        <h1 id="gate-title">Вход администратора</h1>
+        <p class="description" id="gate-text">Подключаемся к серверу…</p>
+        <noscript>Включите JavaScript, чтобы войти в панель.</noscript>
+        <p id="auth-feedback" role="status" hidden></p>
+        <form class="auth-form" id="access" method="post" hidden>
+          <div class="field">
+            <label for="access-key">Ключ администратора</label>
+            <input id="access-key" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="48" required>
+          </div>
+          <div class="field" id="password-field">
+            <label for="password">Пароль</label>
+            <input id="password" type="password" autocomplete="current-password" required>
+          </div>
+          <div class="field" id="repeat-field" hidden>
+            <label for="repeat">Повторите пароль</label>
+            <input id="repeat" type="password" autocomplete="new-password" disabled>
+          </div>
+          <button class="btn btn-primary btn-block" type="submit" id="submit">Войти в панель</button>
+          <button class="text-action" type="button" id="switch-mode" hidden>Вернуться ко входу</button>
+        </form>
+        <button id="retry" class="btn btn-ghost" type="button" hidden>Обновить страницу</button>
+      </div>
+    </section>
+
+    <div class="dashboard" id="dashboard" hidden>
+      <nav class="sections" aria-label="Разделы панели">
+        <button type="button" id="show-editor" aria-pressed="true">Содержимое сайта</button>
+        <button type="button" id="show-users" aria-pressed="false">Пользователи</button>
+        <span id="clock" title="Осталось до повторного входа"></span>
+      </nav>
+      <div class="toolbar">
+        <div>
+          <span class="kicker">Панель администратора</span>
+          <h1 id="page-title" tabindex="-1">Содержимое сайта</h1>
+        </div>
+        <button type="button" id="refresh" class="btn btn-ghost btn-sm">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg>
+          Обновить
+        </button>
+      </div>
+      <p id="feedback" role="status" hidden></p>
+      <section id="editor" aria-label="Редактор сайта">
+        <div class="editor-bar">
+          <div class="field">
+            <label for="page">Страница</label>
+            <select id="page">
+              <option value="index">Главная</option>
+              <option value="about">О нас</option>
+              <option value="contacts">Контакты</option>
+              <option value="faq">Вопросы и ответы</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="group">Блок</label>
+            <select id="group"></select>
+          </div>
+          <a id="view-page" class="text-action" href="/" target="_blank" rel="noopener noreferrer">Открыть на сайте ↗</a>
+        </div>
+        <div class="workspace">
+          <div class="edit-card">
+            <p id="hint" class="description"></p>
+            <div id="fields"></div>
+          </div>
+          <div class="preview-card">
+            <div class="toolbar"><strong>Предпросмотр</strong><span>До публикации виден только вам</span></div>
+            <iframe id="preview" title="Предпросмотр страницы" sandbox="allow-same-origin"></iframe>
+          </div>
+        </div>
+        <div class="publish-bar">
+          <span id="revision" role="status"></span>
+          <button type="button" class="btn btn-ghost btn-sm" id="undo" disabled>Отменить правки</button>
+          <button type="button" class="btn btn-primary" id="publish" disabled>Опубликовать</button>
+        </div>
+      </section>
+      <section id="users" aria-label="Управление аккаунтами" hidden>
+      <dl class="stats">
+        <div><dt>Аккаунты</dt><dd id="total"></dd></div>
+        <div><dt>Почта подтверждена</dt><dd id="confirmed"></dd></div>
+        <div><dt>Активные API-ключи</dt><dd id="keys"></dd></div>
+      </dl>
+      <form class="search" id="filter" role="search">
+        <div class="field">
+          <label class="sr-only" for="query">Поиск по имени или email</label>
+          <input id="query" type="search" placeholder="Имя или email" maxlength="120" autocomplete="off">
+        </div>
+        <button class="btn btn-primary btn-sm" type="submit">Найти</button>
+        <button class="text-action" type="button" id="reset" hidden>Сбросить</button>
+      </form>
+      <div class="directory" id="directory">
+        <div class="account columns" aria-hidden="true">
+          <span>Пользователь</span><span>Регистрация</span><span>Демотариф</span><span>API-ключ</span>
+        </div>
+        <ul id="accounts" aria-label="Аккаунты сайта"></ul>
+        <p id="empty" hidden>Пользователи не найдены.</p>
+        <div class="pagination">
+          <span id="range" aria-live="polite"></span>
+          <button type="button" id="prev" class="btn btn-ghost btn-sm">Назад</button>
+          <button type="button" id="next" class="btn btn-ghost btn-sm">Вперёд</button>
+        </div>
+      </div>
+      <p class="description">Демотарифы меняют отображение лимитов без списания средств. Пользователи могут менять их в профиле. Сеанс администратора длится до 30 минут.</p>
+      </section>
+    </div>
+  </main>
+  <template id="account-row">
+    <li class="account">
+      <div class="identity">
+        <div><strong class="name"></strong><span class="self" hidden>Вы</span></div>
+        <bdi class="mail"></bdi>
+      </div>
+      <div class="registered"><time></time><span class="verification"></span></div>
+      <div class="plan field">
+        <select aria-label="Демотариф">
+          <option value="free">Free</option><option value="pro">Pro</option><option value="ultra">Ultra</option>
+        </select>
+        <button type="button" class="save btn btn-ghost btn-sm" hidden>Сохранить</button>
+      </div>
+      <div class="key"><span>Нет ключа</span><button type="button" class="revoke btn btn-ghost btn-sm" hidden>Отозвать</button></div>
+    </li>
+  </template>
+</body>
+</html>
